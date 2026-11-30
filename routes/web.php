@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Buyer\TravelSearchController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\BuyerRegistrationController;
@@ -28,6 +29,15 @@ Route::get('/', function () {
 
 Route::view('/buyer/splash', 'buyer.splash')
     ->name('buyer.splash');
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Melakukan Pemesanan Travel
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
+    ->name('buyer.travel.index');
 
 /*
 |--------------------------------------------------------------------------
