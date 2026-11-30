@@ -1,7 +1,135 @@
 @extends('layouts.placeholder')
+
 @section('page-title', 'Cari Jadwal Travel')
 @section('user-role', 'buyer')
-@section('active-nav', 'pesanan')
+@section('active-nav', 'travel')
+
 @section('content')
-<div class="section-heading "><h1>Cari Perjalanan</h1><p>Temukan jadwal travel sesuai kebutuhan Anda.</p></div><section class="card no-top-pad"><form data-demo-navigate="{{ url('/preview/buyer/booking/search') }}" method="post" class="stack form-demo"><label class="field"><span>Kota Asal</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg><input type="text" name="asal" placeholder="Surabaya" ></div></label><label class="field"><span>Kota Tujuan</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg><input type="text" name="tujuan" placeholder="Malang" ></div></label><label class="field"><span>Tanggal Berangkat</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg><input type="date" name="tanggal" placeholder="" ></div></label><button type="submit" class="btn primary block">Tampilkan Jadwal <svg class="icon " aria-hidden="true"><use href="#i-arrow-right"></use></svg></button></form></section><section class="section"><div class="section-label"><h2>Jadwal Tersedia</h2></div><span class="pill soft">Semua</span> <span class="pill soft">Harga Terendah</span> <span class="pill soft">Berangkat Pagi</span><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>14:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>16:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 125.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>09:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>11:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 115.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>17:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>19:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 135.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section></section>
+    <div class="section-heading">
+        <h1>Cari Perjalanan</h1>
+        <p>Temukan jadwal travel sesuai kebutuhan Anda.</p>
+    </div>
+
+    <section class="card no-top-pad">
+        <form action="{{ route('buyer.travel.index') }}" method="GET" class="stack">
+            <label class="field">
+                <span>Kota Asal</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+                    <input
+                        type="text"
+                        name="asal"
+                        value="{{ old('asal', $filters['asal']) }}"
+                        maxlength="100"
+                        placeholder="Contoh: Surabaya"
+                    >
+                </div>
+                @error('asal')
+                    <small class="muted">{{ $message }}</small>
+                @enderror
+            </label>
+
+            <label class="field">
+                <span>Kota Tujuan</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+                    <input
+                        type="text"
+                        name="tujuan"
+                        value="{{ old('tujuan', $filters['tujuan']) }}"
+                        maxlength="100"
+                        placeholder="Contoh: Malang"
+                    >
+                </div>
+                @error('tujuan')
+                    <small class="muted">{{ $message }}</small>
+                @enderror
+            </label>
+
+            <label class="field">
+                <span>Tanggal Berangkat</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    <input
+                        type="date"
+                        name="tanggal"
+                        value="{{ old('tanggal', $filters['tanggal']) }}"
+                    >
+                </div>
+                @error('tanggal')
+                    <small class="muted">{{ $message }}</small>
+                @enderror
+            </label>
+
+            <button type="submit" class="btn primary block">
+                Tampilkan Jadwal
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </button>
+
+            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
+                <a href="{{ route('buyer.travel.index') }}" class="btn outline block">Reset Pencarian</a>
+            @endif
+        </form>
+    </section>
+
+    <section class="section">
+        <div class="section-label">
+            <h2>Jadwal Tersedia</h2>
+        </div>
+
+        @if ($schedules->isEmpty())
+            <section class="card">
+                <h3>Jadwal belum tersedia</h3>
+                <p class="muted">
+                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
+                        Tidak ditemukan jadwal dengan kriteria pencarian tersebut. Coba ubah kota atau tanggal keberangkatan.
+                    @else
+                        Saat ini belum ada jadwal keberangkatan dengan kursi yang tersedia.
+                    @endif
+                </p>
+            </section>
+        @else
+            <p class="muted">Menampilkan {{ $schedules->total() }} jadwal yang memiliki kursi tersedia.</p>
+
+            @foreach ($schedules as $schedule)
+                <section class="card ticket-card">
+                    <div class="flex-between">
+                        <span class="pill success">{{ $schedule->kursi_tersedia }} kursi tersedia</span>
+                        <small class="muted">{{ $schedule->nama_seller }}</small>
+                    </div>
+
+                    <div class="ticket-times">
+                        <strong>{{ substr($schedule->jam_berangkat, 0, 5) }}</strong>
+                        <span class="ticket-connector">
+                            ────
+                            <svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg>
+                            ────
+                        </span>
+                        <strong>{{ $schedule->jam_tiba ? substr($schedule->jam_tiba, 0, 5) : '—' }}</strong>
+                    </div>
+
+                    <div class="flex-between muted">
+                        <span>{{ $schedule->kota_asal }} → {{ $schedule->kota_tujuan }}</span>
+                        <span>{{ \Illuminate\Support\Carbon::parse($schedule->tanggal_berangkat)->format('d/m/Y') }}</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="flex-between">
+                        <div>
+                            <small class="muted">Armada</small>
+                            <div class="price">{{ $schedule->nama_kendaraan }}</div>
+                            @if ($schedule->jenis_kendaraan)
+                                <small class="muted">{{ $schedule->jenis_kendaraan }}</small>
+                            @endif
+                        </div>
+                    </div>
+                </section>
+            @endforeach
+
+            <div class="section">
+                {{ $schedules->links() }}
+            </div>
+        @endif
+    </section>
 @endsection

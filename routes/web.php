@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Buyer\TravelSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('buyer.home');
 });
+
+Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
+    ->name('buyer.travel.index');
 
 Route::view('/buyer/login', 'buyer.login')->name('buyer.login');
 
