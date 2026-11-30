@@ -2,11 +2,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\LoginController;
+
+use App\Http\Controllers\Buyer\DashboardController
+    as BuyerDashboardController;
+
+use App\Http\Controllers\Seller\DashboardController
+    as SellerDashboardController;
 
 /*
 |--------------------------------------------------------------------------
-| Buyer Dashboard
+| Halaman Awal TravSure
 |--------------------------------------------------------------------------
 */
 
@@ -16,12 +24,9 @@ Route::get('/', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Buyer Authentication
+| Buyer - UC-01 Membuat Akun Baru
 |--------------------------------------------------------------------------
 */
-
-Route::view('/buyer/login', 'buyer.login')
-    ->name('buyer.login');
 
 Route::get('/buyer/register', [
     RegisterController::class,
@@ -36,8 +41,75 @@ Route::post('/buyer/register', [
 
 /*
 |--------------------------------------------------------------------------
+| Buyer - UC-02 Melakukan Login
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/buyer/login', [
+    LoginController::class,
+    'showBuyerLogin',
+])->name('buyer.login');
+
+Route::post('/buyer/login', [
+    LoginController::class,
+    'loginBuyer',
+])->middleware('throttle:5,1')
+    ->name('buyer.login.authenticate');
+
+Route::post('/buyer/logout', [
+    LoginController::class,
+    'logoutBuyer',
+])->name('buyer.logout');
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - UC-13 Melihat Dashboard
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/buyer/dashboard', [
+    BuyerDashboardController::class,
+    'index',
+])->name('buyer.dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Seller - UC-02 Melakukan Login
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/seller/login', [
+    LoginController::class,
+    'showSellerLogin',
+])->name('seller.login');
+
+Route::post('/seller/login', [
+    LoginController::class,
+    'loginSeller',
+])->middleware('throttle:5,1')
+    ->name('seller.login.authenticate');
+
+Route::post('/seller/logout', [
+    LoginController::class,
+    'logoutSeller',
+])->name('seller.logout');
+
+/*
+|--------------------------------------------------------------------------
+| Seller - UC-20 Melihat Dashboard
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/seller/dashboard', [
+    SellerDashboardController::class,
+    'index',
+])->name('seller.dashboard');
+
+/*
+|--------------------------------------------------------------------------
 | Preview Views TravSure
 |--------------------------------------------------------------------------
+| Khusus development lokal.
 */
 
 if (app()->environment('local')) {
