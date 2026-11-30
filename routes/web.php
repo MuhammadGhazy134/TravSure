@@ -1,12 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FaqController;
 
 Route::get('/', function () {
     return view('buyer.home');
 });
 
 Route::view('/buyer/login', 'buyer.login')->name('buyer.login');
+Route::get('/buyer/faq', [FaqController::class, 'index'])
+    ->name('buyer.faq');
+Route::get('/buyer/help', [FaqController::class, 'help'])
+    ->name('buyer.help');
 
 
 /*
