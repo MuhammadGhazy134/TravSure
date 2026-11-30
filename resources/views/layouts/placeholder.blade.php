@@ -46,17 +46,44 @@
   <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></symbol>
 </svg>
 @php
-  $isSeller = trim($__env->yieldContent('user-role', 'buyer')) === 'seller';
-  $nav = trim($__env->yieldContent('active-nav', 'home'));
+    $isSeller = trim(
+        $__env->yieldContent('user-role', 'buyer')
+    ) === 'seller';
+
+    $nav = trim(
+        $__env->yieldContent('active-nav', 'home')
+    );
+
+    $currentAccount = auth()
+        ->guard($isSeller ? 'seller' : 'buyer')
+        ->user();
+
+    $namaAkun = $isSeller
+        ? ($currentAccount->nama_seller ?? 'Seller')
+        : ($currentAccount->nama_lengkap ?? 'Buyer');
+
+    $inisial = collect(
+        preg_split(
+            '/\s+/u',
+            trim($namaAkun),
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        )
+    )
+    ->take(2)
+    ->map(fn ($kata) =>
+        mb_strtoupper(mb_substr($kata, 0, 1))
+    )
+    ->implode('');
 @endphp
 <div class="phone {{ $isSeller ? 'seller-app' : 'buyer-app' }}">
     @unless($__env->hasSection('hide-top'))
       <header class="topbar">
-        <a class="brand" href="{{ url($isSeller ? '/preview/seller/dashboard/index' : '/') }}">
+        <a class="brand" href="{{ route($isSeller ? 'seller.dashboard' : 'buyer.dashboard') }}">
           <svg class="icon"><use href="#i-map-pin"></use></svg><b>Travsure</b>
         </a>
         <a class="avatar-link" href="{{ url($isSeller ? '/preview/seller/notifications/index' : '/preview/buyer/profile/index') }}" aria-label="Profil atau notifikasi">
-          <span>{{ $isSeller ? 'S' : 'ZM' }}</span>
+          <span>{{ $inisial }}</span>
         </a>
       </header>
     @endunless
@@ -64,13 +91,13 @@
     @unless($__env->hasSection('hide-bottom'))
       <nav class="bottom-nav" aria-label="Navigasi utama">
         @if($isSeller)
-          <a class="{{ $nav === 'dashboard' ? 'active' : '' }}" href="{{ url('/preview/seller/dashboard/index') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Dashboard</small></a>
-          <a class="{{ $nav === 'pesanan' ? 'active' : '' }}" href="{{ url('/preview/seller/orders/index') }}"><svg class="icon"><use href="#i-ticket"></use></svg><small>Pesanan</small></a>
-          <a class="{{ $nav === 'jadwal' ? 'active' : '' }}" href="{{ url('/preview/seller/schedules/index') }}"><svg class="icon"><use href="#i-calendar"></use></svg><small>Jadwal</small></a>
-          <a class="{{ $nav === 'driver' ? 'active' : '' }}" href="{{ url('/preview/seller/drivers/index') }}"><svg class="icon"><use href="#i-truck"></use></svg><small>Driver</small></a>
-          <a class="{{ $nav === 'notifikasi' ? 'active' : '' }}" href="{{ url('/preview/seller/notifications/index') }}"><svg class="icon"><use href="#i-bell"></use></svg><small>Notif</small></a>
+          <a class="{{ $nav === 'dashboard' ? 'active' : '' }}" href="{{ route('seller.dashboard') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Dashboard</small></a>
+          <a class="{{ $nav === 'pesanan' ? 'active' : '' }}" href="{{ route('seller.orders.index') }}"><svg class="icon"><use href="#i-ticket"></use></svg><small>Pesanan</small></a>
+          <a class="{{ $nav === 'jadwal' ? 'active' : '' }}" href="{{ route('seller.schedules.index') }}"><svg class="icon"><use href="#i-calendar"></use></svg><small>Jadwal</small></a>
+          <a class="{{ $nav === 'driver' ? 'active' : '' }}" href="{{ route('seller.drivers.index') }}"><svg class="icon"><use href="#i-truck"></use></svg><small>Driver</small></a>
+          <a class="{{ $nav === 'notifikasi' ? 'active' : '' }}" href="{{ route('seller.notifications.index') }}"><svg class="icon"><use href="#i-bell"></use></svg><small>Notif</small></a>
         @else
-          <a class="{{ $nav === 'home' ? 'active' : '' }}" href="{{ url('/') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Beranda</small></a>
+          <a class="{{ $nav === 'home' ? 'active' : '' }}" href="{{ route('buyer.dashboard') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Beranda</small></a>
           <a class="{{ $nav === 'pesanan' ? 'active' : '' }}" href="{{ url('/preview/buyer/booking/my-bookings') }}"><svg class="icon"><use href="#i-ticket"></use></svg><small>Pesanan</small></a>
           <a href="{{ url('/preview/buyer/booking/search') }}"><svg class="icon"><use href="#i-bus"></use></svg><small>Travel</small></a>
           <a class="{{ $nav === 'notifikasi' ? 'active' : '' }}" href="{{ url('/preview/buyer/notifications/index') }}"><svg class="icon"><use href="#i-bell"></use></svg><small>Notif</small></a>

@@ -19,7 +19,7 @@ use App\Http\Controllers\Seller\DashboardController
 */
 
 Route::get('/', function () {
-    return view('buyer.home');
+    return redirect()->route('buyer.dashboard');
 });
 
 /*
