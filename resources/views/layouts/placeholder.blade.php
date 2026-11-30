@@ -72,7 +72,7 @@
         @else
           <a class="{{ $nav === 'home' ? 'active' : '' }}" href="{{ url('/') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Beranda</small></a>
           <a class="{{ $nav === 'pesanan' ? 'active' : '' }}" href="{{ url('/preview/buyer/booking/my-bookings') }}"><svg class="icon"><use href="#i-ticket"></use></svg><small>Pesanan</small></a>
-          <a href="{{ url('/preview/buyer/booking/search') }}"><svg class="icon"><use href="#i-bus"></use></svg><small>Travel</small></a>
+          <a class="{{ $nav === 'travel' ? 'active' : '' }}" href="{{ route('buyer.travel.index') }}"><svg class="icon"><use href="#i-bus"></use></svg><small>Travel</small></a>
           <a class="{{ $nav === 'notifikasi' ? 'active' : '' }}" href="{{ url('/preview/buyer/notifications/index') }}"><svg class="icon"><use href="#i-bell"></use></svg><small>Notif</small></a>
           <a class="{{ $nav === 'profil' ? 'active' : '' }}" href="{{ url('/preview/buyer/profile/index') }}"><svg class="icon"><use href="#i-user"></use></svg><small>Profil</small></a>
         @endif
