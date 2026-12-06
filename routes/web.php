@@ -8,8 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Buyer\DashboardController
     as BuyerDashboardController;
 
-use App\Http\Controllers\Seller\DashboardController
-    as SellerDashboardController;
+use App\Http\Controllers\Seller\SellerDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,7 +109,7 @@ Route::post('/seller/logout', [
 
 Route::get('/seller/dashboard', [
     SellerDashboardController::class,
-    'index',
+    'showSellerDashboard',
 ])->name('seller.dashboard');
 
 /*

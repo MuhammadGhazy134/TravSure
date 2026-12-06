@@ -22,8 +22,24 @@
 
 </div>
 
+
 {{-- Statistik Operasional --}}
 <div class="metrics">
+
+    {{-- Booking Hari Ini --}}
+    <div>
+
+        <span>Booking Hari Ini</span>
+
+        <strong>
+            {{ number_format($bookingHariIni ?? 0, 0, ',', '.') }}
+        </strong>
+
+        <small>
+            Pemesanan hari ini
+        </small>
+
+    </div>
 
     {{-- Total Pesanan --}}
     <div>
@@ -40,21 +56,6 @@
 
     </div>
 
-    {{-- Jadwal Aktif --}}
-    <div>
-
-        <span>Jadwal Aktif</span>
-
-        <strong>
-            {{ $jadwalAktif ?? 0 }}
-        </strong>
-
-        <small>
-            Siap berangkat
-        </small>
-
-    </div>
-
     {{-- Driver Aktif --}}
     <div>
 
@@ -66,6 +67,36 @@
 
         <small>
             Driver tersedia
+        </small>
+
+    </div>
+
+    {{-- Trip Aktif --}}
+    <div>
+
+        <span>Trip Aktif</span>
+
+        <strong>
+            {{ $tripAktif ?? 0 }}
+        </strong>
+
+        <small>
+            Sedang berlangsung
+        </small>
+
+    </div>
+
+    {{-- Jadwal Aktif --}}
+    <div>
+
+        <span>Jadwal Aktif</span>
+
+        <strong>
+            {{ $jadwalAktif ?? 0 }}
+        </strong>
+
+        <small>
+            Siap berangkat
         </small>
 
     </div>
