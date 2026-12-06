@@ -1,9 +1,8 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\BuyerRegistrationController;
 use App\Http\Controllers\Auth\LoginController;
 
 use App\Http\Controllers\Buyer\DashboardController
@@ -24,17 +23,26 @@ Route::get('/', function () {
 
 /*
 |--------------------------------------------------------------------------
+| Splash Screen
+|--------------------------------------------------------------------------
+*/
+
+Route::view('/buyer/splash', 'buyer.splash')
+    ->name('buyer.splash');
+
+/*
+|--------------------------------------------------------------------------
 | Buyer - UC-01 Membuat Akun Baru
 |--------------------------------------------------------------------------
 */
 
 Route::get('/buyer/register', [
-    RegisterController::class,
+    BuyerRegistrationController::class,
     'showRegistrationForm',
 ])->name('buyer.register');
 
 Route::post('/buyer/register', [
-    RegisterController::class,
+    BuyerRegistrationController::class,
     'register',
 ])->middleware('throttle:10,1')
     ->name('buyer.register.store');
