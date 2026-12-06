@@ -77,7 +77,7 @@ Route::post('/buyer/logout', [
 
 Route::get('/buyer/dashboard', [
     BuyerDashboardController::class,
-    'index',
+    'showDashboard',
 ])->name('buyer.dashboard');
 
 /*

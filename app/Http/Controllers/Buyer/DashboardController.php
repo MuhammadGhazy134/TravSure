@@ -8,15 +8,27 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function showDashboard()
     {
         // Memeriksa autentikasi Buyer.
         if (!Auth::guard('buyer')->check()) {
             return redirect()->route('buyer.login');
         }
 
-        // Mengambil akun Buyer yang sedang login.
+        // 1. Mengambil Informasi Akun Buyer.
         $buyer = Auth::guard('buyer')->user();
+
+        // 2. Mengambil Informasi Profil Buyer.
+        $profil = DB::table('profil')
+            ->where(
+                'id_akun_buyer',
+                $buyer->id_akun_buyer
+            )
+            ->first();
+
+        // Menggunakan nama Profil jika tersedia.
+        $namaBuyer = $profil->nama_lengkap
+            ?? $buyer->nama_lengkap;
 
         // Menentukan sapaan berdasarkan waktu WIB.
         $now = now('Asia/Jakarta');
@@ -29,9 +41,10 @@ class DashboardController extends Controller
             default => 'Selamat malam',
         };
 
-        // Mengambil jadwal yang belum berangkat.
+        // 3. Mengambil Informasi Rute dan Jadwal.
         $jadwalAktif = DB::table('jadwal_travel as j')
             ->where(function ($query) use ($now) {
+
                 $query
                     ->where(
                         'j.tanggal_berangkat',
@@ -39,6 +52,7 @@ class DashboardController extends Controller
                         $now->toDateString()
                     )
                     ->orWhere(function ($query) use ($now) {
+
                         $query
                             ->where(
                                 'j.tanggal_berangkat',
@@ -49,23 +63,24 @@ class DashboardController extends Controller
                                 '>=',
                                 $now->format('H:i:s')
                             );
+
                     });
+
             });
 
-        // Daftar kota asal.
+        // Mengambil daftar kota asal.
         $kotaAsal = (clone $jadwalAktif)
             ->distinct()
             ->orderBy('j.kota_asal')
             ->pluck('j.kota_asal');
 
-        // Daftar kota tujuan.
+        // Mengambil daftar kota tujuan.
         $kotaTujuan = (clone $jadwalAktif)
             ->distinct()
             ->orderBy('j.kota_tujuan')
             ->pluck('j.kota_tujuan');
 
-        // Mengambil rute dengan jadwal tersedia,
-        // diurutkan berdasarkan jumlah pemesanan.
+        // Mengambil informasi rute populer.
         $rutePopuler = (clone $jadwalAktif)
             ->leftJoin(
                 'pemesanan_travel as p',
@@ -93,9 +108,11 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
-        // Mengirimkan data ke View.
+        // 4. Mengirimkan Data Dashboard Buyer.
         return view('buyer.home', compact(
             'buyer',
+            'profil',
+            'namaBuyer',
             'sapaan',
             'kotaAsal',
             'kotaTujuan',

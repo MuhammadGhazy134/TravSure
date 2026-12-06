@@ -1,4 +1,6 @@
-@extends('layouts.placeholder')
+@extends('layouts.placeholder', [
+    'namaBuyer' => $namaBuyer ?? null
+])
 
 @section('page-title', 'Beranda Buyer')
 @section('user-role', 'buyer')
@@ -11,7 +13,7 @@
 
     <p>
         {{ $sapaan ?? 'Selamat datang' }},
-        {{ $buyer->nama_lengkap ?? 'Travelers' }}!
+        {{ $namaBuyer ?? 'Travelers' }}!
     </p>
 
     <h1>Halo, Mau kemana hari ini?</h1>

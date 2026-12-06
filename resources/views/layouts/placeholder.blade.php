@@ -60,7 +60,7 @@
 
     $namaAkun = $isSeller
         ? ($currentAccount->nama_seller ?? 'Seller')
-        : ($currentAccount->nama_lengkap ?? 'Buyer');
+        : ($namaBuyer ?? $currentAccount->nama_lengkap ?? 'Buyer');
 
     $inisial = collect(
         preg_split(
