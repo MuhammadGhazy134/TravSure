@@ -37,7 +37,7 @@ class LoginController extends Controller
      */
     public function loginBuyer(Request $request)
     {
-        return $this->authenticate($request, 'buyer');
+        return $this->login($request, 'buyer');
     }
 
     /**
@@ -45,13 +45,13 @@ class LoginController extends Controller
      */
     public function loginSeller(Request $request)
     {
-        return $this->authenticate($request, 'seller');
+        return $this->login($request, 'seller');
     }
 
     /**
      * Memvalidasi dan memeriksa data akun.
      */
-    private function authenticate(
+    private function login(
         Request $request,
         string $guard
     ) {
