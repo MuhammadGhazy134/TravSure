@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\AkunBuyer;
 use App\Models\Pembayaran;
 use App\Models\PemesananTravel;
-use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -83,25 +83,14 @@ beforeEach(function (): void {
         $table->string('status_pembayaran', 50)->default('pending');
         $table->dateTime('waktu_pembayaran')->nullable();
     });
-
-    config([
-        'auth.guards.buyer' => [
-            'driver' => 'session',
-            'provider' => 'buyers',
-        ],
-        'auth.providers.buyers' => [
-            'driver' => 'eloquent',
-            'model' => User::class,
-        ],
-    ]);
 });
 
 function masukSebagaiBuyer(int $buyerId): void
 {
-    $buyer = new User;
+    $buyer = new AkunBuyer;
     $buyer->forceFill([
-        'id' => $buyerId,
-        'name' => 'Buyer '.$buyerId,
+        'id_akun_buyer' => $buyerId,
+        'nama_lengkap' => 'Buyer '.$buyerId,
         'email' => 'buyer'.$buyerId.'@example.com',
     ]);
 
