@@ -118,12 +118,24 @@
                     <div class="flex-between">
                         <div>
                             <small class="muted">Armada</small>
-                            <div class="price">{{ $schedule->nama_kendaraan }}</div>
+                            <div>{{ $schedule->nama_kendaraan }}</div>
                             @if ($schedule->jenis_kendaraan)
                                 <small class="muted">{{ $schedule->jenis_kendaraan }}</small>
                             @endif
                         </div>
+                        <div class="text-right">
+                            <small class="muted">Harga tiket</small>
+                            <div class="price">Rp {{ number_format((float) $schedule->harga_tiket, 0, ',', '.') }}</div>
+                        </div>
                     </div>
+
+                    <a
+                        href="{{ route('buyer.booking.detail', $schedule->id_jadwal) }}"
+                        class="btn primary block"
+                    >
+                        Pilih Jadwal
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </a>
                 </section>
             @endforeach
 

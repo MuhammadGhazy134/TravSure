@@ -148,7 +148,7 @@
             </a>
 
             <a class="{{ $nav === 'pesanan' ? 'active' : '' }}"
-              href="{{ url('/preview/buyer/booking/my-bookings') }}">
+              href="{{ route('buyer.bookings.index') }}">
                 <svg class="icon">
                     <use href="#i-ticket"></use>
                 </svg>

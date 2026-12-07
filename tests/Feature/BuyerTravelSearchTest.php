@@ -31,6 +31,7 @@ beforeEach(function (): void {
         $table->date('tanggal_berangkat');
         $table->time('jam_berangkat');
         $table->time('jam_tiba')->nullable();
+        $table->decimal('harga_tiket', 12, 2)->default(0);
     });
 
     Schema::create('kursi', function (Blueprint $table): void {
@@ -67,6 +68,7 @@ function createTravelScheduleFixture(
         'tanggal_berangkat' => $departureDate,
         'jam_berangkat' => $departureTime,
         'jam_tiba' => '11:00:00',
+        'harga_tiket' => 125000,
     ]);
 
     for ($seat = 1; $seat <= $availableSeats; $seat++) {
@@ -116,6 +118,7 @@ test('buyer can view upcoming schedules that still have available seats', functi
         ->assertSee('Surabaya')
         ->assertSee('Malang')
         ->assertSee('3 kursi tersedia')
+        ->assertSeeText('Rp 125.000')
         ->assertDontSee('Batu')
         ->assertDontSee('Sidoarjo');
 });
@@ -126,16 +129,14 @@ test('buyer can filter schedules by origin destination and departure date', func
     createTravelScheduleFixture('Jakarta', 'Yogyakarta', $departureDate);
     createTravelScheduleFixture('Surabaya', 'Malang', $departureDate);
 
-
-$this->get(route('buyer.travel.index', [
-    'asal' => 'Jakarta',
-    'tujuan' => 'Yogyakarta',
-    'tanggal' => $departureDate,
-]))
-    ->assertOk()
-    ->assertSeeText('Jakarta → Yogyakarta')
-    ->assertDontSeeText('Surabaya → Malang');
-
+    $this->get(route('buyer.travel.index', [
+        'asal' => 'Jakarta',
+        'tujuan' => 'Yogyakarta',
+        'tanggal' => $departureDate,
+    ]))
+        ->assertOk()
+        ->assertSeeText('Jakarta → Yogyakarta')
+        ->assertDontSeeText('Surabaya → Malang');
 });
 
 test('buyer search validates the departure date format', function (): void {

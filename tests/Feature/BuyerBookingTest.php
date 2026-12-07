@@ -1,0 +1,463 @@
+<?php
+
+use App\Models\Pembayaran;
+use App\Models\PemesananTravel;
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+beforeEach(function (): void {
+    Schema::dropIfExists('pembayaran');
+    Schema::dropIfExists('pemesanan_travel');
+    Schema::dropIfExists('penumpang');
+    Schema::dropIfExists('kursi');
+    Schema::dropIfExists('jadwal_travel');
+    Schema::dropIfExists('armada');
+    Schema::dropIfExists('akun_seller');
+
+    Schema::create('akun_seller', function (Blueprint $table): void {
+        $table->bigIncrements('id_akun_seller');
+        $table->string('nama_seller');
+    });
+
+    Schema::create('armada', function (Blueprint $table): void {
+        $table->bigIncrements('id_armada');
+        $table->unsignedBigInteger('id_akun_seller');
+        $table->string('nama_kendaraan');
+        $table->string('jenis_kendaraan')->nullable();
+        $table->text('fasilitas')->nullable();
+    });
+
+    Schema::create('jadwal_travel', function (Blueprint $table): void {
+        $table->bigIncrements('id_jadwal');
+        $table->unsignedBigInteger('id_akun_seller');
+        $table->unsignedBigInteger('id_armada');
+        $table->string('kota_asal', 100);
+        $table->string('kota_tujuan', 100);
+        $table->text('titik_keberangkatan')->nullable();
+        $table->date('tanggal_berangkat');
+        $table->time('jam_berangkat');
+        $table->time('jam_tiba')->nullable();
+        $table->decimal('harga_tiket', 12, 2)->default(0);
+    });
+
+    Schema::create('kursi', function (Blueprint $table): void {
+        $table->bigIncrements('id_kursi');
+        $table->unsignedBigInteger('id_jadwal');
+        $table->string('nomor_kursi', 10);
+        $table->string('status_kursi', 40)->default('tersedia');
+    });
+
+    Schema::create('penumpang', function (Blueprint $table): void {
+        $table->bigIncrements('id_penumpang');
+        $table->string('nama_penumpang', 150);
+        $table->string('nomor_telepon', 25)->nullable();
+        $table->string('email', 150)->nullable();
+        $table->string('status_penumpang', 50)->default('aktif');
+    });
+
+    Schema::create('pemesanan_travel', function (Blueprint $table): void {
+        $table->bigIncrements('id_pemesanan');
+        $table->string('kode_booking', 50)->unique();
+        $table->unsignedBigInteger('id_akun_buyer');
+        $table->unsignedBigInteger('id_penumpang');
+        $table->unsignedBigInteger('id_jadwal');
+        $table->unsignedBigInteger('id_kursi');
+        $table->unsignedBigInteger('id_perjalanan')->nullable();
+        $table->text('titik_jemput')->nullable();
+        $table->text('titik_antar')->nullable();
+        $table->text('catatan')->nullable();
+        $table->decimal('total_harga', 12, 2);
+        $table->string('status_pemesanan', 50)->default('pending');
+        $table->dateTime('tanggal_pemesanan');
+    });
+
+    Schema::create('pembayaran', function (Blueprint $table): void {
+        $table->bigIncrements('id_pembayaran');
+        $table->unsignedBigInteger('id_pemesanan');
+        $table->string('metode_pembayaran', 100);
+        $table->decimal('harga_tiket', 12, 2);
+        $table->decimal('biaya_layanan', 12, 2)->default(0);
+        $table->decimal('total_pembayaran', 12, 2);
+        $table->string('status_pembayaran', 50)->default('pending');
+        $table->dateTime('waktu_pembayaran')->nullable();
+    });
+
+    config([
+        'auth.guards.buyer' => [
+            'driver' => 'session',
+            'provider' => 'buyers',
+        ],
+        'auth.providers.buyers' => [
+            'driver' => 'eloquent',
+            'model' => User::class,
+        ],
+    ]);
+});
+
+function masukSebagaiBuyer(int $buyerId): void
+{
+    $buyer = new User;
+    $buyer->forceFill([
+        'id' => $buyerId,
+        'name' => 'Buyer '.$buyerId,
+        'email' => 'buyer'.$buyerId.'@example.com',
+    ]);
+
+    test()->actingAs($buyer, 'buyer');
+}
+
+/**
+ * @return array{jadwal_id: int, kursi_ids: array<int, int>}
+ */
+function buatJadwalTravel(array $overrides = []): array
+{
+    $sellerId = DB::table('akun_seller')->insertGetId([
+        'nama_seller' => $overrides['nama_seller'] ?? 'TravSure Travel',
+    ]);
+
+    $armadaId = DB::table('armada')->insertGetId([
+        'id_akun_seller' => $sellerId,
+        'nama_kendaraan' => 'Toyota Hiace',
+        'jenis_kendaraan' => 'Minibus',
+        'fasilitas' => 'AC, USB Charger',
+    ]);
+
+    $jadwalId = DB::table('jadwal_travel')->insertGetId([
+        'id_akun_seller' => $sellerId,
+        'id_armada' => $armadaId,
+        'kota_asal' => $overrides['kota_asal'] ?? 'Surabaya',
+        'kota_tujuan' => $overrides['kota_tujuan'] ?? 'Malang',
+        'titik_keberangkatan' => $overrides['titik_keberangkatan'] ?? 'Terminal Purabaya',
+        'tanggal_berangkat' => $overrides['tanggal_berangkat'] ?? today()->addDays(2)->toDateString(),
+        'jam_berangkat' => '08:00:00',
+        'jam_tiba' => '11:00:00',
+        'harga_tiket' => $overrides['harga_tiket'] ?? 125000,
+    ]);
+
+    $kursiIds = [];
+
+    foreach (['A1', 'A2', 'A3'] as $nomorKursi) {
+        $kursiIds[] = DB::table('kursi')->insertGetId([
+            'id_jadwal' => $jadwalId,
+            'nomor_kursi' => $nomorKursi,
+            'status_kursi' => 'tersedia',
+        ]);
+    }
+
+    return ['jadwal_id' => $jadwalId, 'kursi_ids' => $kursiIds];
+}
+
+/**
+ * @return array<string, string>
+ */
+function dataPemesanan(int $kursiId, array $overrides = []): array
+{
+    return array_merge([
+        'id_kursi' => (string) $kursiId,
+        'nama_penumpang' => 'Zayn Malik',
+        'nomor_telepon' => '081234567890',
+        'email' => 'zayn@example.com',
+        'titik_jemput' => 'Terminal Purabaya',
+        'titik_antar' => 'Terminal Arjosari',
+        'catatan' => 'Mohon jemput tepat waktu.',
+        'setuju' => '1',
+    ], $overrides);
+}
+
+test('guest diarahkan ke halaman login saat membuka pemesanan', function (): void {
+    $jadwal = buatJadwalTravel();
+
+    $this->get(route('buyer.booking.detail', $jadwal['jadwal_id']))
+        ->assertRedirect(route('buyer.login'));
+});
+
+test('buyer dapat melihat detail jadwal sebelum memesan', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    $this->get(route('buyer.booking.detail', $jadwal['jadwal_id']))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.detail')
+        ->assertSeeText('Surabaya')
+        ->assertSeeText('Malang')
+        ->assertSeeText('Rp 125.000')
+        ->assertSeeText('3 kursi tersedia')
+        ->assertSeeText('Terminal Purabaya')
+        ->assertSeeText('AC');
+});
+
+test('buyer dapat melihat ketersediaan kursi pada jadwal', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    DB::table('kursi')
+        ->where('id_kursi', $jadwal['kursi_ids'][2])
+        ->update(['status_kursi' => 'terpesan']);
+
+    $this->get(route('buyer.booking.seats', $jadwal['jadwal_id']))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.seats')
+        ->assertViewHas('jumlahKursiTersedia', 2)
+        ->assertViewHas(
+            'seats',
+            fn ($seats): bool => $seats->firstWhere('nomor_kursi', 'A3')->status_kursi === 'terpesan',
+        )
+        ->assertSeeText('A1')
+        ->assertSeeText('A3');
+});
+
+test('buyer dapat membuka formulir data penumpang untuk kursi terpilih', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    $this->get(route('buyer.booking.passenger', [
+        'jadwal' => $jadwal['jadwal_id'],
+        'id_kursi' => $jadwal['kursi_ids'][0],
+    ]))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.form')
+        ->assertSeeText('Data Pemesanan')
+        ->assertSeeText('Kursi A1')
+        ->assertSeeText('Rp 125.000');
+});
+
+test('formulir penumpang dialihkan jika kursi sudah terpesan', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    DB::table('kursi')
+        ->where('id_kursi', $jadwal['kursi_ids'][0])
+        ->update(['status_kursi' => 'terpesan']);
+
+    $this->get(route('buyer.booking.passenger', [
+        'jadwal' => $jadwal['jadwal_id'],
+        'id_kursi' => $jadwal['kursi_ids'][0],
+    ]))
+        ->assertRedirect(route('buyer.booking.seats', $jadwal['jadwal_id']))
+        ->assertSessionHasErrors('id_kursi');
+});
+
+test('buyer dapat menyimpan pemesanan dan kursi menjadi terpesan', function (): void {
+    masukSebagaiBuyer(7);
+    $jadwal = buatJadwalTravel();
+
+    $response = $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][0], [
+            'id_akun_buyer' => '999',
+            'total_harga' => '1',
+            'status_pemesanan' => PemesananTravel::STATUS_DIKONFIRMASI,
+        ]),
+    );
+
+    $pemesanan = PemesananTravel::firstOrFail();
+
+    $response->assertRedirect(route('buyer.booking.payment', $pemesanan));
+
+    $this->assertDatabaseHas('penumpang', [
+        'nama_penumpang' => 'Zayn Malik',
+        'nomor_telepon' => '081234567890',
+        'email' => 'zayn@example.com',
+        'status_penumpang' => 'aktif',
+    ]);
+
+    $this->assertDatabaseHas('pemesanan_travel', [
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_akun_buyer' => 7,
+        'id_jadwal' => $jadwal['jadwal_id'],
+        'id_kursi' => $jadwal['kursi_ids'][0],
+        'total_harga' => 125000,
+        'status_pemesanan' => PemesananTravel::STATUS_PENDING,
+    ]);
+
+    $this->assertDatabaseHas('pembayaran', [
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'harga_tiket' => 125000,
+        'biaya_layanan' => 5000,
+        'total_pembayaran' => 130000,
+        'status_pembayaran' => Pembayaran::STATUS_PENDING,
+    ]);
+
+    $this->assertDatabaseHas('kursi', [
+        'id_kursi' => $jadwal['kursi_ids'][0],
+        'status_kursi' => 'terpesan',
+    ]);
+});
+
+test('kursi yang sudah terpesan tidak dapat dipesan lagi', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    DB::table('kursi')
+        ->where('id_kursi', $jadwal['kursi_ids'][1])
+        ->update(['status_kursi' => 'terpesan']);
+
+    $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][1]),
+    )->assertSessionHasErrors('id_kursi');
+
+    $this->assertDatabaseCount('pemesanan_travel', 0);
+    $this->assertDatabaseCount('pembayaran', 0);
+});
+
+test('kursi dari jadwal lain ditolak', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwalPertama = buatJadwalTravel();
+    $jadwalKedua = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwalPertama['jadwal_id']),
+        dataPemesanan($jadwalKedua['kursi_ids'][0]),
+    )->assertSessionHasErrors('id_kursi');
+
+    $this->assertDatabaseCount('pemesanan_travel', 0);
+    $this->assertDatabaseHas('kursi', [
+        'id_kursi' => $jadwalKedua['kursi_ids'][0],
+        'status_kursi' => 'tersedia',
+    ]);
+});
+
+test('data penumpang wajib diisi dengan benar', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel();
+
+    $this->post(route('buyer.booking.store', $jadwal['jadwal_id']), [])
+        ->assertSessionHasErrors([
+            'id_kursi',
+            'nama_penumpang',
+            'nomor_telepon',
+            'email',
+            'titik_jemput',
+            'titik_antar',
+            'setuju',
+        ]);
+
+    $this->assertDatabaseCount('pemesanan_travel', 0);
+});
+
+test('pembayaran mengonfirmasi pemesanan dan mencatat waktu pembayaran', function (): void {
+    masukSebagaiBuyer(3);
+    $jadwal = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][0]),
+    );
+
+    $pemesanan = PemesananTravel::firstOrFail();
+
+    $this->get(route('buyer.booking.payment', $pemesanan))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.payment')
+        ->assertSeeText('Rp 130.000')
+        ->assertSeeText(Pembayaran::METODE_EWALLET);
+
+    $this->post(route('buyer.booking.pay', $pemesanan), [
+        'metode_pembayaran' => Pembayaran::METODE_EWALLET,
+    ])->assertRedirect(route('buyer.booking.success', $pemesanan));
+
+    $this->assertDatabaseHas('pemesanan_travel', [
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'status_pemesanan' => PemesananTravel::STATUS_DIKONFIRMASI,
+    ]);
+
+    $pembayaran = Pembayaran::firstOrFail();
+
+    expect($pembayaran->status_pembayaran)->toBe(Pembayaran::STATUS_LUNAS)
+        ->and($pembayaran->metode_pembayaran)->toBe(Pembayaran::METODE_EWALLET)
+        ->and($pembayaran->waktu_pembayaran)->not->toBeNull();
+
+    $this->get(route('buyer.booking.success', $pemesanan))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.payment-success')
+        ->assertSeeText($pemesanan->kode_booking)
+        ->assertSeeText('Zayn Malik')
+        ->assertSeeText('Dikonfirmasi');
+});
+
+test('metode pembayaran yang tidak dikenal ditolak', function (): void {
+    masukSebagaiBuyer(3);
+    $jadwal = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][0]),
+    );
+
+    $pemesanan = PemesananTravel::firstOrFail();
+
+    $this->post(route('buyer.booking.pay', $pemesanan), [
+        'metode_pembayaran' => 'Bitcoin',
+    ])->assertSessionHasErrors('metode_pembayaran');
+
+    $this->assertDatabaseHas('pemesanan_travel', [
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'status_pemesanan' => PemesananTravel::STATUS_PENDING,
+    ]);
+});
+
+test('buyer tidak dapat mengakses pesanan milik buyer lain', function (): void {
+    masukSebagaiBuyer(7);
+    $jadwal = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][0]),
+    );
+
+    $pemesanan = PemesananTravel::firstOrFail();
+
+    masukSebagaiBuyer(8);
+
+    $this->get(route('buyer.booking.payment', $pemesanan))->assertForbidden();
+    $this->get(route('buyer.booking.success', $pemesanan))->assertForbidden();
+});
+
+test('daftar pesanan hanya menampilkan pesanan milik buyer yang login', function (): void {
+    masukSebagaiBuyer(7);
+    $jadwalPertama = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwalPertama['jadwal_id']),
+        dataPemesanan($jadwalPertama['kursi_ids'][0]),
+    );
+
+    masukSebagaiBuyer(8);
+    $jadwalKedua = buatJadwalTravel();
+
+    $this->post(
+        route('buyer.booking.store', $jadwalKedua['jadwal_id']),
+        dataPemesanan($jadwalKedua['kursi_ids'][0]),
+    );
+
+    $kodeBuyer7 = PemesananTravel::where('id_akun_buyer', 7)->value('kode_booking');
+    $kodeBuyer8 = PemesananTravel::where('id_akun_buyer', 8)->value('kode_booking');
+
+    masukSebagaiBuyer(7);
+
+    $this->get(route('buyer.bookings.index'))
+        ->assertOk()
+        ->assertViewIs('buyer.booking.my-bookings')
+        ->assertViewHas('pesananAktif', fn ($pesanan): bool => $pesanan->count() === 1)
+        ->assertSeeText($kodeBuyer7)
+        ->assertDontSeeText($kodeBuyer8);
+});
+
+test('jadwal yang sudah lewat tidak dapat dipesan', function (): void {
+    masukSebagaiBuyer(1);
+    $jadwal = buatJadwalTravel([
+        'tanggal_berangkat' => today()->subDay()->toDateString(),
+    ]);
+
+    $this->get(route('buyer.booking.detail', $jadwal['jadwal_id']))->assertNotFound();
+
+    $this->post(
+        route('buyer.booking.store', $jadwal['jadwal_id']),
+        dataPemesanan($jadwal['kursi_ids'][0]),
+    )->assertNotFound();
+
+    $this->assertDatabaseCount('pemesanan_travel', 0);
+});

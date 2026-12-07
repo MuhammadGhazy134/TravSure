@@ -36,7 +36,7 @@
         </div>
 
         <form
-            action="{{ url('/preview/buyer/booking/search') }}"
+            action="{{ route('buyer.travel.index') }}"
             method="GET"
             class="stack"
         >
@@ -157,7 +157,7 @@
 
         <a
             class="service-tile"
-            href="{{ url('/preview/buyer/booking/search') }}"
+            href="{{ route('buyer.travel.index') }}"
         >
 
             <span class="service-icon">
@@ -174,7 +174,7 @@
 
         <a
             class="service-tile"
-            href="{{ url('/preview/buyer/booking/my-bookings') }}"
+            href="{{ route('buyer.bookings.index') }}"
         >
 
             <span class="service-icon">
@@ -254,7 +254,7 @@
 
             <a
                 class="btn outline small"
-                href="{{ url('/preview/buyer/booking/search') . '?' . http_build_query([
+                href="{{ route('buyer.travel.index', [
                     'asal' => $rute->kota_asal,
                     'tujuan' => $rute->kota_tujuan
                 ]) }}"

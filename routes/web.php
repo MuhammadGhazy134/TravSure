@@ -1,15 +1,14 @@
 <?php
 
-use App\Http\Controllers\Buyer\TravelSearchController;
-use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\Auth\BuyerRegistrationController;
 use App\Http\Controllers\Auth\LoginController;
-
-use App\Http\Controllers\Buyer\DashboardController
-    as BuyerDashboardController;
-
+use App\Http\Controllers\Buyer\BookingController;
+use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
+use App\Http\Controllers\Buyer\MyBookingController;
+use App\Http\Controllers\Buyer\PaymentController;
+use App\Http\Controllers\Buyer\TravelSearchController;
 use App\Http\Controllers\Seller\SellerDashboardController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,6 +37,35 @@ Route::view('/buyer/splash', 'buyer.splash')
 
 Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
     ->name('buyer.travel.index');
+
+Route::middleware('auth:buyer')
+    ->prefix('buyer')
+    ->name('buyer.')
+    ->group(function (): void {
+        Route::get('/booking/{jadwal}/detail', [BookingController::class, 'detail'])
+            ->name('booking.detail');
+
+        Route::get('/booking/{jadwal}/seats', [BookingController::class, 'seats'])
+            ->name('booking.seats');
+
+        Route::get('/booking/{jadwal}/passenger', [BookingController::class, 'passenger'])
+            ->name('booking.passenger');
+
+        Route::post('/booking/{jadwal}', [BookingController::class, 'store'])
+            ->name('booking.store');
+
+        Route::get('/booking/{pemesanan}/payment', [PaymentController::class, 'show'])
+            ->name('booking.payment');
+
+        Route::post('/booking/{pemesanan}/payment', [PaymentController::class, 'pay'])
+            ->name('booking.pay');
+
+        Route::get('/booking/{pemesanan}/success', [BookingController::class, 'success'])
+            ->name('booking.success');
+
+        Route::get('/bookings', [MyBookingController::class, 'index'])
+            ->name('bookings.index');
+    });
 
 /*
 |--------------------------------------------------------------------------
