@@ -1,7 +1,122 @@
 @extends('layouts.placeholder')
+
 @section('page-title', 'Pembayaran')
 @section('user-role', 'buyer')
-@section('active-nav', 'pesanan')
+@section('active-nav', 'travel')
+
 @section('content')
-<div class="section-heading "><h1>Pembayaran</h1><p>Pilih metode pembayaran yang tersedia.</p></div><section class="card "><div class="route-box"><div class="route-line"><div><strong>Surabaya</strong><small>SBY · Kota Asal</small></div><div class="route-middle"><span>2j 30m</span><svg class="icon " aria-hidden="true"><use href="#i-arrow-right"></use></svg></div><div class="text-right"><strong>Malang</strong><small>MLG · Tujuan</small></div></div><div class="route-meta"><span><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg> Sabtu, 24 Oktober 2026</span><span><svg class="icon " aria-hidden="true"><use href="#i-clock"></use></svg> 14:00 – 16:30</span></div><div class="route-bottom"><span>Harga mulai</span><strong>Rp 125.000</strong></div></div><div class="total-price"><span>Total Pembayaran</span><strong>Rp 130.000</strong></div></section><section class="card "><h3>Metode Pembayaran</h3><label class="method"><input type="radio" name="method" checked><span class="item-icon"><svg class="icon " aria-hidden="true"><use href="#i-wallet"></use></svg></span><span><b>E-Wallet & QRIS</b><small>Bayar melalui dompet digital atau QRIS</small></span></label><label class="method"><input type="radio" name="method"><span class="item-icon"><svg class="icon " aria-hidden="true"><use href="#i-landmark"></use></svg></span><span><b>Transfer Bank</b><small>Transfer melalui virtual account</small></span></label></section><section class="card "><div class="bill"><span>Harga Tiket</span><b>Rp 125.000</b></div><div class="bill"><span>Biaya Layanan</span><b>Rp 5.000</b></div><hr><div class="bill total"><span>Total</span><b>Rp 130.000</b></div></section><div class="notice info"><svg class="icon " aria-hidden="true"><use href="#i-info"></use></svg><span>Ini adalah alur tampilan demo. Tidak ada pembayaran sebenarnya yang diproses.</span></div><a class="btn primary block" href="{{ url('/preview/buyer/booking/payment-success') }}" >Simulasikan Pembayaran →</a>
+    @php
+        $hargaTiket = (float) $pembayaran->harga_tiket;
+        $biayaLayanan = (float) $pembayaran->biaya_layanan;
+        $totalPembayaran = (float) $pembayaran->total_pembayaran;
+        $metodeTerpilih = old('metode_pembayaran', array_key_first($metodePembayaran));
+    @endphp
+
+    <div class="section-heading">
+        <h1>Pembayaran</h1>
+        <p>Pilih metode pembayaran yang tersedia.</p>
+    </div>
+
+    <section class="card">
+        <div class="route-box">
+            <div class="route-line">
+                <div>
+                    <strong>{{ $pemesanan->jadwal->kota_asal }}</strong>
+                    <small>Kota Asal</small>
+                </div>
+                <div class="route-middle">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </div>
+                <div class="text-right">
+                    <strong>{{ $pemesanan->jadwal->kota_tujuan }}</strong>
+                    <small>Tujuan</small>
+                </div>
+            </div>
+
+            <div class="route-meta">
+                <span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    {{ $pemesanan->jadwal->tanggal_berangkat->locale('id')->translatedFormat('l, d F Y') }}
+                </span>
+                <span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                    {{ substr($pemesanan->jadwal->jam_berangkat, 0, 5) }}
+                    – {{ $pemesanan->jadwal->jam_tiba ? substr($pemesanan->jadwal->jam_tiba, 0, 5) : '—' }}
+                </span>
+                <span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                    Kursi {{ $pemesanan->kursi->nomor_kursi }}
+                </span>
+            </div>
+
+            <div class="route-bottom">
+                <span>Kode Booking</span>
+                <strong>{{ $pemesanan->kode_booking }}</strong>
+            </div>
+        </div>
+
+        <div class="total-price">
+            <span>Total Pembayaran</span>
+            <strong>Rp {{ number_format($totalPembayaran, 0, ',', '.') }}</strong>
+        </div>
+    </section>
+
+    <form action="{{ route('buyer.booking.pay', $pemesanan) }}" method="POST">
+        @csrf
+
+        <section class="card">
+            <h3>Metode Pembayaran</h3>
+
+            @foreach ($metodePembayaran as $metode => $deskripsi)
+                <label class="method">
+                    <input
+                        type="radio"
+                        name="metode_pembayaran"
+                        value="{{ $metode }}"
+                        @checked($metodeTerpilih === $metode)
+                        required
+                    >
+                    <span class="item-icon">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="{{ $metode === \App\Models\Pembayaran::METODE_EWALLET ? '#i-wallet' : '#i-landmark' }}"></use>
+                        </svg>
+                    </span>
+                    <span>
+                        <b>{{ $metode }}</b>
+                        <small>{{ $deskripsi }}</small>
+                    </span>
+                </label>
+            @endforeach
+
+            @error('metode_pembayaran')
+                <small class="muted">{{ $message }}</small>
+            @enderror
+        </section>
+
+        <section class="card">
+            <div class="bill">
+                <span>Harga Tiket</span>
+                <b>Rp {{ number_format($hargaTiket, 0, ',', '.') }}</b>
+            </div>
+            <div class="bill">
+                <span>Biaya Layanan</span>
+                <b>Rp {{ number_format($biayaLayanan, 0, ',', '.') }}</b>
+            </div>
+            <hr>
+            <div class="bill total">
+                <span>Total</span>
+                <b>Rp {{ number_format($totalPembayaran, 0, ',', '.') }}</b>
+            </div>
+        </section>
+
+        <div class="notice info">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            <span>Pembayaran pada versi ini masih berupa simulasi. Tidak ada transaksi uang sebenarnya.</span>
+        </div>
+
+        <button type="submit" class="btn primary block">
+            Bayar Sekarang
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+    </form>
 @endsection

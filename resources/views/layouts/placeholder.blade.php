@@ -148,14 +148,15 @@
             </a>
 
             <a class="{{ $nav === 'pesanan' ? 'active' : '' }}"
-              href="{{ url('/preview/buyer/booking/my-bookings') }}">
+              href="{{ route('buyer.bookings.index') }}">
                 <svg class="icon">
                     <use href="#i-ticket"></use>
                 </svg>
                 <small>Pesanan</small>
             </a>
 
-            <a href="{{ url('/preview/buyer/booking/search') }}">
+            <a class="{{ $nav === 'travel' ? 'active' : '' }}"
+              href="{{ route('buyer.travel.index') }}">
                 <svg class="icon">
                     <use href="#i-bus"></use>
                 </svg>
