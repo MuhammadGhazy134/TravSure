@@ -1,7 +1,110 @@
 @extends('layouts.placeholder')
+
 @section('page-title', 'Pesanan Saya')
 @section('user-role', 'buyer')
 @section('active-nav', 'pesanan')
+
 @section('content')
-<div class="section-heading "><h1>Pesanan Saya</h1><p>Pantau dan kelola perjalanan Anda.</p></div><div class="tabs" data-tabs><button class="tab active" data-tab="aktif">Aktif</button><button class="tab" data-tab="riwayat">Riwayat</button></div><div data-panel="aktif"><section class="card "><div class="flex-between"><span class="pill success">Aktif</span><small>TRV-88291</small></div><div class="route-box"><div class="route-line"><div><strong>Surabaya</strong><small>SBY · Kota Asal</small></div><div class="route-middle"><span>2j 30m</span><svg class="icon " aria-hidden="true"><use href="#i-arrow-right"></use></svg></div><div class="text-right"><strong>Malang</strong><small>MLG · Tujuan</small></div></div><div class="route-meta"><span><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg> Sabtu, 24 Oktober 2026</span><span><svg class="icon " aria-hidden="true"><use href="#i-clock"></use></svg> 14:00 – 16:30</span></div><div class="route-bottom"><span>Harga mulai</span><strong>Rp 125.000</strong></div></div><div class="button-row"><a class="btn primary small" href="{{ url('/preview/buyer/tracking/index') }}" >Pantau Driver</a><a class="btn outline small" href="{{ url('/preview/buyer/reschedule/index') }}" >Reschedule</a></div></section></div><div data-panel="riwayat" hidden><section class="card "><h3>Surabaya → Malang</h3><p class="muted">Perjalanan selesai · 14 Oktober 2026</p><a class="btn outline small" href="{{ url('/preview/buyer/reviews/write') }}" >Beri Ulasan</a></section></div>
+    <div class="section-heading">
+        <h1>Pesanan Saya</h1>
+        <p>Pantau dan kelola perjalanan Anda.</p>
+    </div>
+
+    <div class="tabs" data-tabs>
+        <button class="tab active" data-tab="aktif" type="button">Aktif</button>
+        <button class="tab" data-tab="riwayat" type="button">Riwayat</button>
+    </div>
+
+    <div data-panel="aktif">
+        @forelse ($pesananAktif as $pemesanan)
+            <section class="card">
+                <div class="flex-between">
+                    <x-status-pemesanan :status="$pemesanan->status_pemesanan" />
+                    <small>{{ $pemesanan->kode_booking }}</small>
+                </div>
+
+                <div class="route-box">
+                    <div class="route-line">
+                        <div>
+                            <strong>{{ $pemesanan->jadwal->kota_asal }}</strong>
+                            <small>Kota Asal</small>
+                        </div>
+                        <div class="route-middle">
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                        </div>
+                        <div class="text-right">
+                            <strong>{{ $pemesanan->jadwal->kota_tujuan }}</strong>
+                            <small>Tujuan</small>
+                        </div>
+                    </div>
+
+                    <div class="route-meta">
+                        <span>
+                            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                            {{ $pemesanan->jadwal->tanggal_berangkat->locale('id')->translatedFormat('d F Y') }}
+                        </span>
+                        <span>
+                            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                            {{ substr($pemesanan->jadwal->jam_berangkat, 0, 5) }}
+                        </span>
+                        <span>
+                            <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                            Kursi {{ $pemesanan->kursi->nomor_kursi }}
+                        </span>
+                    </div>
+
+                    <div class="route-bottom">
+                        <span>{{ $pemesanan->penumpang->nama_penumpang }}</span>
+                        <strong>Rp {{ number_format((float) $pemesanan->total_harga, 0, ',', '.') }}</strong>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    @if ($pemesanan->status_pemesanan === \App\Models\PemesananTravel::STATUS_PENDING)
+                        <a href="{{ route('buyer.booking.payment', $pemesanan) }}" class="btn primary small">
+                            Bayar Sekarang
+                        </a>
+                    @else
+                        <a href="{{ route('buyer.booking.success', $pemesanan) }}" class="btn primary small">
+                            Lihat Tiket
+                        </a>
+                    @endif
+
+                    <a href="{{ route('buyer.booking.success', $pemesanan) }}" class="btn outline small">
+                        Detail Pesanan
+                    </a>
+                </div>
+            </section>
+        @empty
+            <section class="card">
+                <h3>Belum ada pesanan aktif</h3>
+                <p class="muted">Pesanan yang sedang berjalan akan muncul di sini.</p>
+                <a href="{{ route('buyer.travel.index') }}" class="btn primary block">Cari Travel</a>
+            </section>
+        @endforelse
+    </div>
+
+    <div data-panel="riwayat" hidden>
+        @forelse ($pesananRiwayat as $pemesanan)
+            <section class="card">
+                <div class="flex-between">
+                    <x-status-pemesanan :status="$pemesanan->status_pemesanan" />
+                    <small>{{ $pemesanan->kode_booking }}</small>
+                </div>
+
+                <h3>{{ $pemesanan->jadwal->kota_asal }} → {{ $pemesanan->jadwal->kota_tujuan }}</h3>
+                <p class="muted">
+                    {{ $pemesanan->jadwal->tanggal_berangkat->locale('id')->translatedFormat('d F Y') }}
+                    · Kursi {{ $pemesanan->kursi->nomor_kursi }}
+                </p>
+
+                <a href="{{ route('buyer.booking.success', $pemesanan) }}" class="btn outline small">Lihat Detail</a>
+            </section>
+        @empty
+            <section class="card">
+                <h3>Belum ada riwayat perjalanan</h3>
+                <p class="muted">Perjalanan yang sudah selesai atau dibatalkan akan muncul di sini.</p>
+            </section>
+        @endforelse
+    </div>
 @endsection

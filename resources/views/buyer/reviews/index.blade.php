@@ -21,42 +21,27 @@
         </span>
     </div>
     @foreach ($distribusi as $bintang => $persen)
-        <div class="rating-bar"><span>{{ $bintang }}</span><i><b style="width:{{ $persen }}%"></b></i><span>{{ $persen }}%</span></div>
+        <div class="rating-bar"><span>{{ $bintang }}</span><i><b @style(['width: ' . $persen . '%'])></b></i><span>{{ $persen }}%</span></div>
     @endforeach
 </section>
 
 <section class="section">
     <div class="section-label"><h2>Bagikan Pengalaman Anda</h2></div>
-    <a class="btn primary block" href="{{ route('buyer.testimoni.create') }}">Tulis Testimoni</a>
+    {{-- 2. Klik ikon pensil --}}
+    <a class="btn primary block" href="{{ route('buyer.testimoni.create') }}">✎ Tulis Testimoni</a>
 </section>
-
-@if ($testimoniSaya->isNotEmpty())
-    <section class="section">
-        <div class="section-label"><h2>Testimoni Saya</h2></div>
-        @foreach ($testimoniSaya as $item)
-            <div class="list-item">
-                <span class="item-icon"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg></span>
-                <span class="item-main">
-                    <b>{{ $item->pelanggan?->rute_perjalanan ?? 'Perjalanan' }} · {{ $item->rating }} ★</b>
-                    <small>{{ \Illuminate\Support\Str::limit($item->teks_testimoni ?? 'Tanpa ulasan tertulis', 60) }}</small>
-                </span>
-                <span class="item-right"><span class="pill {{ $item->pelanggan?->pillClass() ?? 'warning' }}">{{ ucfirst($item->pelanggan?->status_verifikasi ?? 'menunggu') }}</span></span>
-            </div>
-        @endforeach
-    </section>
-@endif
 
 <section class="section">
     <div class="section-label"><h2>Ulasan Pengguna</h2></div>
 
-    @forelse ($testimoni as $item)
-        <section class="card review-card">
+    @forelse ($daftarTestimoni as $item)
+        <section class="card review-card" @style(['border: 2px solid var(--primary, #2563eb)' => $idTestimoniBaru == $item->id_testimoni])>
             <div class="flex-between">
                 <div class="driver-card">
                     <div class="avatar small">{{ $item->inisial() }}</div>
                     <div>
-                        <b>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan' }}</b>
-                        <small>{{ $item->pelanggan?->rute_perjalanan }}</small>
+                        <b>{{ $item->dataPelanggan?->nama_pelanggan ?? 'Pelanggan' }}</b>
+                        <small>{{ $item->dataPelanggan?->rute_perjalanan }}</small>
                     </div>
                 </div>
                 <b class="stars">{{ $item->bintang() }}</b>
@@ -65,12 +50,12 @@
                 <p>{{ $item->teks_testimoni }}</p>
             @endif
             @if ($item->foto_perjalanan)
-                <img src="{{ asset('storage/' . $item->foto_perjalanan) }}" alt="Foto perjalanan" style="width:100%;border-radius:12px;margin:6px 0">
+                <img src="{{ asset('storage/' . $item->foto_perjalanan) }}" alt="Foto perjalanan" @style(['width: 100%', 'border-radius: 12px', 'margin: 6px 0'])>
             @endif
             <small class="muted">Penumpang terverifikasi · {{ $item->tanggal_testimoni?->translatedFormat('F Y') }}</small>
         </section>
     @empty
-        <section class="card"><p class="muted">Belum ada testimoni yang ditampilkan.</p></section>
+        <section class="card"><p class="muted">Belum ada testimoni.</p></section>
     @endforelse
 </section>
 @endsection

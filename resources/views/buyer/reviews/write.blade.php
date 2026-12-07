@@ -15,13 +15,14 @@
     </div>
 @endif
 
-@if ($pemesanan->isEmpty())
+@if ($pemesananSelesai->isEmpty())
     <section class="card">
         <h3>Belum ada perjalanan untuk diulas</h3>
         <p class="muted">Testimoni bisa diberikan setelah perjalananmu selesai, dan setiap perjalanan hanya bisa diulas satu kali.</p>
     </section>
     <a class="btn outline block" href="{{ route('buyer.testimoni.index') }}">Kembali ke Testimoni</a>
 @else
+    {{-- 3.1 kirimDataTestimoni(teksTestimoni) -> 3.1.1 POST /testimoni --}}
     <form method="POST" action="{{ route('buyer.testimoni.store') }}" enctype="multipart/form-data">
         @csrf
 
@@ -29,9 +30,9 @@
             <label class="field">
                 <span>Pilih Perjalanan</span>
                 <select name="id_pemesanan" required>
-                    @foreach ($pemesanan as $p)
+                    @foreach ($pemesananSelesai as $p)
                         <option value="{{ $p->id_pemesanan }}" @selected(old('id_pemesanan', $dipilih) == $p->id_pemesanan)>
-                            {{ $p->kode_booking }} · {{ $p->kota_asal }} → {{ $p->kota_tujuan }} ({{ \Illuminate\Support\Carbon::parse($p->tanggal_berangkat)->translatedFormat('d M Y') }})
+                            {{ $p->kode_booking }} · {{ $p->jadwal->kota_asal }} → {{ $p->jadwal->kota_tujuan }} ({{ \Illuminate\Support\Carbon::parse($p->jadwal->tanggal_berangkat)->translatedFormat('d M Y') }})
                         </option>
                     @endforeach
                 </select>
@@ -48,9 +49,10 @@
             <input type="hidden" name="rating" id="rating-input" value="{{ old('rating') }}">
             <small class="muted">Pilih 1–5 bintang.</small>
 
+            {{-- 2.2.1 Kolom pengisian testimoni aktif --}}
             <label class="field" style="margin-top:14px">
-                <span>Tulis Ulasan</span>
-                <textarea name="teks_testimoni" rows="4" maxlength="1000" placeholder="Ceritakan pengalamanmu...">{{ old('teks_testimoni') }}</textarea>
+                <span>Tulis Testimoni</span>
+                <textarea name="teks_testimoni" rows="4" maxlength="1000" required autofocus placeholder="Ceritakan pengalamanmu...">{{ old('teks_testimoni') }}</textarea>
             </label>
 
             <label class="field" style="margin-top:14px">
@@ -67,7 +69,7 @@
 
 @push('page-scripts')
 <script>
-    // Salin nilai bintang yang dipilih ke input hidden "rating"
+    // Salin nilai bintang yang dipilih ke input hidden "rating".
     document.addEventListener('click', function (e) {
         const star = e.target.closest('[data-rate]');
         if (!star) return;

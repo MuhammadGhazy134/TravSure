@@ -8,7 +8,7 @@
     <p>Harap baca dan pahami ketentuan layanan Travsure sebelum menggunakan layanan kami.</p>
 </div>
 
-@foreach ($ketentuan as $item)
+@foreach ($dataSyaratKetentuan as $item)
     <section class="card">
         <div class="terms-head">
             <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>

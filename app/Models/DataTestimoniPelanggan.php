@@ -5,12 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class TestimoniPelanggan extends Model
+/**
+ * Model "DataTestimoniPelanggan" sesuai Class Diagram TravSure v1.0.
+ */
+class DataTestimoniPelanggan extends Model
 {
-    public const STATUS_MENUNGGU = 'menunggu';
-    public const STATUS_DISETUJUI = 'disetujui';
-    public const STATUS_DITOLAK = 'ditolak';
-
     protected $table = 'testimoni_pelanggan';
 
     protected $primaryKey = 'id_testimoni_pelanggan';
@@ -32,20 +31,16 @@ class TestimoniPelanggan extends Model
         ];
     }
 
-    public function testimoni(): BelongsTo
+    public function dataTestimoni(): BelongsTo
     {
-        return $this->belongsTo(Testimoni::class, 'id_testimoni', 'id_testimoni');
+        return $this->belongsTo(DataTestimoni::class, 'id_testimoni', 'id_testimoni');
     }
 
     /**
-     * Class CSS pill sesuai status verifikasi.
+     * loadDataPelanggan(id) pada sequence diagram "Mengelola Testimoni".
      */
-    public function pillClass(): string
+    public static function loadDataPelanggan(int $idTestimoni): ?self
     {
-        return match ($this->status_verifikasi) {
-            self::STATUS_DISETUJUI => 'success',
-            self::STATUS_DITOLAK => 'danger',
-            default => 'warning',
-        };
+        return static::query()->where('id_testimoni', $idTestimoni)->first();
     }
 }
