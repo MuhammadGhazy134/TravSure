@@ -6,8 +6,11 @@ use App\Http\Controllers\Buyer\BookingController;
 use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
 use App\Http\Controllers\Buyer\MyBookingController;
 use App\Http\Controllers\Buyer\PaymentController;
+use App\Http\Controllers\Buyer\SyaratKetentuanController;
 use App\Http\Controllers\Buyer\TravelSearchController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\Seller\SellerDashboardController;
+use App\Http\Controllers\TestimoniController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -152,6 +155,73 @@ Route::get('/seller/dashboard', [
     SellerDashboardController::class,
     'showSellerDashboard',
 ])->name('seller.dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Melihat Testimoni & Memberikan Testimoni (Rafi)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/testimoni', [
+    TestimoniController::class,
+    'tampilkanTestimoni',
+])->name('buyer.testimoni.index');
+
+Route::middleware('auth:buyer')->group(function (): void {
+    Route::get('/testimoni/tulis', [
+        TestimoniController::class,
+        'aktifkanKolomPengisian',
+    ])->name('buyer.testimoni.create');
+
+    Route::post('/testimoni', [
+        TestimoniController::class,
+        'simpanTestimoni',
+    ])->name('buyer.testimoni.store');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Melihat Syarat dan Ketentuan (Rafi)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/syarat-ketentuan', [
+    SyaratKetentuanController::class,
+    'tampilkanSyaratKetentuan',
+])->name('buyer.syarat-ketentuan');
+
+/*
+|--------------------------------------------------------------------------
+| Seller - Mengelola Testimoni (Rafi)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/seller/testimoni', [
+    TestimoniController::class,
+    'getAllTestimoni',
+])->name('seller.testimoni.index');
+
+Route::get('/seller/testimoni/{id}', [
+    TestimoniController::class,
+    'getDetailTestimoni',
+])->whereNumber('id')->name('seller.testimoni.show');
+
+Route::post('/seller/testimoni/{id}/draft', [
+    FeedbackController::class,
+    'saveDraft',
+])->whereNumber('id')->name('seller.testimoni.draft');
+
+Route::post('/seller/testimoni/{id}/feedback', [
+    FeedbackController::class,
+    'submitFeedback',
+])->whereNumber('id')->name('seller.testimoni.feedback');
+
+// Link lama /preview/... di halaman lain diarahkan ke halaman yang sudah dinamis.
+Route::redirect('/preview/buyer/reviews/index', '/testimoni');
+Route::redirect('/preview/buyer/reviews/write', '/testimoni/tulis');
+Route::redirect('/preview/buyer/terms/index', '/syarat-ketentuan');
+Route::redirect('/preview/seller/reviews/index', '/seller/testimoni');
+Route::redirect('/preview/seller/reviews/detail', '/seller/testimoni');
 
 /*
 |--------------------------------------------------------------------------
