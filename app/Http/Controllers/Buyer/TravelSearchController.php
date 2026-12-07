@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalTravel;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,20 +12,25 @@ use Illuminate\View\View;
 class TravelSearchController extends Controller
 {
     /**
-     * Display upcoming travel schedules that still have available seats.
+     * Sequence step 4: cariJadwal().
+     * Menampilkan jadwal yang akan berangkat dan masih punya kursi tersedia.
      */
-    public function index(Request $request): View
+    public function cariJadwal(Request $request): View
     {
         $validated = $request->validate([
             'asal' => ['nullable', 'string', 'max:100'],
             'tujuan' => ['nullable', 'string', 'max:100'],
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
+            'tanggal_pulang' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal'],
+            'jumlah_penumpang' => ['nullable', 'integer', 'min:1', 'max:10'],
         ]);
 
         $filters = [
             'asal' => trim($validated['asal'] ?? ''),
             'tujuan' => trim($validated['tujuan'] ?? ''),
             'tanggal' => $validated['tanggal'] ?? '',
+            'tanggal_pulang' => $validated['tanggal_pulang'] ?? '',
+            'jumlah_penumpang' => (int) ($validated['jumlah_penumpang'] ?? 1),
         ];
 
         $schedules = DB::table('jadwal_travel as jadwal')
@@ -69,7 +75,7 @@ class TravelSearchController extends Controller
                 'armada.jenis_kendaraan',
                 'seller.nama_seller',
             ])
-            ->havingRaw('COUNT(kursi.id_kursi) > 0')
+            ->havingRaw('COUNT(kursi.id_kursi) >= ?', [$filters['jumlah_penumpang']])
             ->orderBy('jadwal.tanggal_berangkat')
             ->orderBy('jadwal.jam_berangkat')
             ->paginate(10)
@@ -78,6 +84,25 @@ class TravelSearchController extends Controller
         return view('buyer.booking.search', [
             'schedules' => $schedules,
             'filters' => $filters,
+        ]);
+    }
+
+    /**
+     * Sequence step 11: detailJadwal().
+     * Menampilkan detail perjalanan, harga tiket, dan fasilitas.
+     */
+    public function detailJadwal(JadwalTravel $jadwal): View
+    {
+        abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
+
+        $jadwal->load('armada');
+
+        return view('buyer.booking.detail', [
+            'jadwal' => $jadwal,
+            'namaSeller' => (string) DB::table('akun_seller')
+                ->where('id_akun_seller', $jadwal->id_akun_seller)
+                ->value('nama_seller'),
+            'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
         ]);
     }
 }

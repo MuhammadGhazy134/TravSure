@@ -35,32 +35,35 @@ Route::view('/buyer/splash', 'buyer.splash')
 |--------------------------------------------------------------------------
 */
 
-Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
+Route::get('/buyer/travel', [TravelSearchController::class, 'cariJadwal'])
     ->name('buyer.travel.index');
 
 Route::middleware('auth:buyer')
     ->prefix('buyer')
     ->name('buyer.')
     ->group(function (): void {
-        Route::get('/booking/{jadwal}/detail', [BookingController::class, 'detail'])
+        Route::get('/booking/{jadwal}/detail', [TravelSearchController::class, 'detailJadwal'])
             ->name('booking.detail');
 
-        Route::get('/booking/{jadwal}/seats', [BookingController::class, 'seats'])
+        Route::get('/booking/{jadwal}/seats', [BookingController::class, 'pilihKursi'])
             ->name('booking.seats');
+
+        Route::post('/booking/{jadwal}/seats', [BookingController::class, 'simpanKursiTerpilih'])
+            ->name('booking.seats.store');
 
         Route::get('/booking/{jadwal}/passenger', [BookingController::class, 'passenger'])
             ->name('booking.passenger');
 
-        Route::post('/booking/{jadwal}', [BookingController::class, 'store'])
+        Route::post('/booking/{jadwal}', [BookingController::class, 'simpanPemesanan'])
             ->name('booking.store');
 
-        Route::get('/booking/{pemesanan}/payment', [PaymentController::class, 'show'])
+        Route::get('/booking/{pemesanan}/payment', [BookingController::class, 'halamanPembayaran'])
             ->name('booking.payment');
 
-        Route::post('/booking/{pemesanan}/payment', [PaymentController::class, 'pay'])
+        Route::post('/booking/{pemesanan}/payment', [PaymentController::class, 'prosesPembayaran'])
             ->name('booking.pay');
 
-        Route::get('/booking/{pemesanan}/success', [BookingController::class, 'success'])
+        Route::get('/booking/{pemesanan}/success', [PaymentController::class, 'success'])
             ->name('booking.success');
 
         Route::get('/bookings', [MyBookingController::class, 'index'])

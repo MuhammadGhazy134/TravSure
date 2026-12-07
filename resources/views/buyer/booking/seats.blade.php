@@ -61,7 +61,9 @@
                 <span>Semua kursi pada jadwal ini sudah dipesan. Silakan pilih jadwal lain.</span>
             </div>
         @else
-            <form action="{{ route('buyer.booking.passenger', $jadwal) }}" method="GET" id="seat-form">
+            <form action="{{ route('buyer.booking.seats.store', $jadwal) }}" method="POST" id="seat-form">
+                @csrf
+
                 @error('id_kursi')
                     <div class="notice danger">
                         <svg class="icon" aria-hidden="true"><use href="#i-alert-circle"></use></svg>
@@ -79,7 +81,7 @@
                                 name="id_kursi"
                                 value="{{ $seat->id_kursi }}"
                                 data-nomor="{{ $seat->nomor_kursi }}"
-                                @checked(old('id_kursi') == $seat->id_kursi)
+                                @checked((int) old('id_kursi', $kursiTerpilih?->id_kursi) === (int) $seat->id_kursi)
                                 @disabled(! $tersedia)
                                 required
                             >
@@ -108,10 +110,21 @@
                     id="seat-continue"
                     disabled
                 >
-                    Lanjutkan
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    Pilih Kursi Ini
                 </button>
             </form>
+
+            @if ($kursiTerpilih)
+                <div class="notice success">
+                    <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                    <span>Kursi {{ $kursiTerpilih->nomor_kursi }} terpilih.</span>
+                </div>
+
+                <a href="{{ route('buyer.booking.passenger', $jadwal) }}" class="btn primary block">
+                    Lengkapi Pesanan
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </a>
+            @endif
         @endif
     </section>
 @endsection

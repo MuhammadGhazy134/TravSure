@@ -19,50 +19,67 @@ use Illuminate\View\View;
 class BookingController extends Controller
 {
     /**
-     * Menampilkan detail jadwal yang dipilih buyer.
+     * Sequence step 18: pilihKursi().
+     * Menampilkan denah dan ketersediaan kursi pada jadwal.
      */
-    public function detail(JadwalTravel $jadwal): View
+    public function pilihKursi(JadwalTravel $jadwal): View
     {
         $this->pastikanJadwalAkanBerangkat($jadwal);
 
         $jadwal->load('armada');
 
-        return view('buyer.booking.detail', [
-            'jadwal' => $jadwal,
-            'namaSeller' => $this->namaSeller($jadwal->id_akun_seller),
-            'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
-        ]);
-    }
-
-    /**
-     * Menampilkan pilihan kursi pada jadwal.
-     */
-    public function seats(JadwalTravel $jadwal): View
-    {
-        $this->pastikanJadwalAkanBerangkat($jadwal);
-
-        $jadwal->load('armada');
+        $kursiTerpilih = $this->kursiTerpilihDariSesi($jadwal);
 
         return view('buyer.booking.seats', [
             'jadwal' => $jadwal,
             'seats' => $jadwal->kursi()->orderBy('nomor_kursi')->get(),
             'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
+            'kursiTerpilih' => $kursiTerpilih,
         ]);
+    }
+
+    /**
+     * Sequence step 25: simpanKursiTerpilih().
+     * Memvalidasi kursi (step 26-27) lalu menyimpannya sementara di sesi.
+     */
+    public function simpanKursiTerpilih(Request $request, JadwalTravel $jadwal): RedirectResponse
+    {
+        $this->pastikanJadwalAkanBerangkat($jadwal);
+
+        $request->validate([
+            'id_kursi' => ['required', 'integer'],
+        ], [
+            'id_kursi.required' => 'Pilih kursi terlebih dahulu.',
+        ]);
+
+        $kursi = $jadwal->kursi()->find($request->integer('id_kursi'));
+
+        if (! $kursi || $kursi->status_kursi !== Kursi::STATUS_TERSEDIA) {
+            $request->session()->forget($this->kunciSesiKursi($jadwal));
+
+            return redirect()
+                ->route('buyer.booking.seats', $jadwal)
+                ->withErrors(['id_kursi' => 'Kursi yang dipilih sudah tidak tersedia.']);
+        }
+
+        $request->session()->put($this->kunciSesiKursi($jadwal), $kursi->id_kursi);
+
+        return redirect()->route('buyer.booking.seats', $jadwal);
     }
 
     /**
      * Menampilkan formulir data penumpang untuk kursi terpilih.
      */
-    public function passenger(Request $request, JadwalTravel $jadwal): View|RedirectResponse
+    public function passenger(JadwalTravel $jadwal): View|RedirectResponse
     {
         $this->pastikanJadwalAkanBerangkat($jadwal);
 
-        $kursi = $jadwal->kursi()->find($request->integer('id_kursi'));
+        $kursi = $this->kursiTerpilihDariSesi($jadwal);
 
-        if (! $kursi || $kursi->status_kursi !== Kursi::STATUS_TERSEDIA) {
+        if (! $kursi) {
             return redirect()
                 ->route('buyer.booking.seats', $jadwal)
-                ->withErrors(['id_kursi' => 'Kursi yang dipilih sudah tidak tersedia.']);
+                ->withErrors(['id_kursi' => 'Pilih kursi terlebih dahulu.']);
         }
 
         $jadwal->load('armada');
@@ -78,9 +95,11 @@ class BookingController extends Controller
     }
 
     /**
-     * Menyimpan pemesanan baru beserta data pembayaran awal.
+     * Sequence step 37: simpanPemesanan().
+     * Menyimpan data pemesanan (status pending), lalu menampilkan halaman
+     * pembayaran (step 40). Data pembayaran baru dibuat saat prosesPembayaran().
      */
-    public function store(StoreBookingRequest $request, JadwalTravel $jadwal): RedirectResponse
+    public function simpanPemesanan(StoreBookingRequest $request, JadwalTravel $jadwal): RedirectResponse
     {
         $this->pastikanJadwalAkanBerangkat($jadwal);
 
@@ -122,32 +141,36 @@ class BookingController extends Controller
                 'tanggal_pemesanan' => now(),
             ]);
 
-            Pembayaran::create([
-                'id_pemesanan' => $pemesanan->id_pemesanan,
-                'metode_pembayaran' => 'Belum dipilih',
-                'harga_tiket' => $hargaTiket,
-                'biaya_layanan' => Pembayaran::BIAYA_LAYANAN,
-                'total_pembayaran' => $hargaTiket + Pembayaran::BIAYA_LAYANAN,
-                'status_pembayaran' => Pembayaran::STATUS_PENDING,
-            ]);
-
             return $pemesanan;
         });
+
+        $request->session()->forget($this->kunciSesiKursi($jadwal));
 
         return redirect()->route('buyer.booking.payment', $pemesanan);
     }
 
     /**
-     * Menampilkan bukti pemesanan setelah pembayaran.
+     * Sequence step 40-41: menampilkan halaman pembayaran
+     * (harga tiket, biaya layanan, total pembayaran, metode pembayaran).
      */
-    public function success(PemesananTravel $pemesanan): View
+    public function halamanPembayaran(PemesananTravel $pemesanan): View|RedirectResponse
     {
         Gate::authorize('view', $pemesanan);
 
-        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang', 'pembayaran']);
+        if ($pemesanan->status_pemesanan !== PemesananTravel::STATUS_PENDING) {
+            return redirect()->route('buyer.booking.success', $pemesanan);
+        }
 
-        return view('buyer.booking.payment-success', [
+        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang']);
+
+        $hargaTiket = (float) $pemesanan->total_harga;
+
+        return view('buyer.booking.payment', [
             'pemesanan' => $pemesanan,
+            'hargaTiket' => $hargaTiket,
+            'biayaLayanan' => Pembayaran::BIAYA_LAYANAN,
+            'totalPembayaran' => $hargaTiket + Pembayaran::BIAYA_LAYANAN,
+            'metodePembayaran' => Pembayaran::daftarMetode(),
         ]);
     }
 
@@ -159,11 +182,25 @@ class BookingController extends Controller
         abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
     }
 
-    private function namaSeller(int $sellerId): string
+    private function kunciSesiKursi(JadwalTravel $jadwal): string
     {
-        return (string) DB::table('akun_seller')
-            ->where('id_akun_seller', $sellerId)
-            ->value('nama_seller');
+        return 'kursi_terpilih.'.$jadwal->id_jadwal;
+    }
+
+    /**
+     * Kursi yang disimpan di sesi, hanya jika masih tersedia.
+     */
+    private function kursiTerpilihDariSesi(JadwalTravel $jadwal): ?Kursi
+    {
+        $idKursi = session($this->kunciSesiKursi($jadwal));
+
+        if (! $idKursi) {
+            return null;
+        }
+
+        $kursi = $jadwal->kursi()->find($idKursi);
+
+        return $kursi && $kursi->status_kursi === Kursi::STATUS_TERSEDIA ? $kursi : null;
     }
 
     /**

@@ -144,3 +144,29 @@ test('buyer search validates the departure date format', function (): void {
         ->assertRedirect()
         ->assertSessionHasErrors('tanggal');
 });
+
+test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): void {
+    $departureDate = today()->addDays(4)->toDateString();
+
+    createTravelScheduleFixture('Jakarta', 'Bandung', $departureDate, availableSeats: 1);
+    createTravelScheduleFixture('Jakarta', 'Semarang', $departureDate, availableSeats: 3);
+
+    $this->get(route('buyer.travel.index', [
+        'asal' => 'Jakarta',
+        'tanggal' => $departureDate,
+        'jumlah_penumpang' => 2,
+    ]))
+        ->assertOk()
+        ->assertSeeText('Jakarta → Semarang')
+        ->assertDontSeeText('Jakarta → Bandung');
+});
+
+test('buyer search memvalidasi tanggal pulang dan jumlah penumpang', function (): void {
+    $this->get(route('buyer.travel.index', [
+        'tanggal' => today()->addDays(5)->toDateString(),
+        'tanggal_pulang' => today()->addDays(2)->toDateString(),
+        'jumlah_penumpang' => 0,
+    ]))
+        ->assertRedirect()
+        ->assertSessionHasErrors(['tanggal_pulang', 'jumlah_penumpang']);
+});

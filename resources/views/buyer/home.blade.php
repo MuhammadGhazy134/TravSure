@@ -127,6 +127,33 @@
 
             </label>
 
+            <label class="field">
+                <span>Tanggal Pulang (opsional)</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    <input
+                        type="date"
+                        name="tanggal_pulang"
+                        min="{{ now('Asia/Jakarta')->toDateString() }}"
+                    >
+                </div>
+            </label>
+
+            <label class="field">
+                <span>Jumlah Penumpang</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                    <input
+                        type="number"
+                        name="jumlah_penumpang"
+                        min="1"
+                        max="10"
+                        value="1"
+                        required
+                    >
+                </div>
+            </label>
+
             <button
                 type="submit"
                 class="btn primary block"

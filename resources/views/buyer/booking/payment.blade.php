@@ -6,9 +6,6 @@
 
 @section('content')
     @php
-        $hargaTiket = (float) $pembayaran->harga_tiket;
-        $biayaLayanan = (float) $pembayaran->biaya_layanan;
-        $totalPembayaran = (float) $pembayaran->total_pembayaran;
         $metodeTerpilih = old('metode_pembayaran', array_key_first($metodePembayaran));
     @endphp
 
