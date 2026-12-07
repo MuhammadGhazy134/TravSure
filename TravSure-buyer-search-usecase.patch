@@ -1,0 +1,413 @@
+diff --git a/app/Http/Controllers/Buyer/TravelSearchController.php b/app/Http/Controllers/Buyer/TravelSearchController.php
+new file mode 100644
+index 0000000..7d35ce8
+--- /dev/null
++++ b/app/Http/Controllers/Buyer/TravelSearchController.php
+@@ -0,0 +1,81 @@
++<?php
++
++namespace App\Http\Controllers\Buyer;
++
++use App\Http\Controllers\Controller;
++use Illuminate\Database\Query\JoinClause;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
++use Illuminate\View\View;
++
++class TravelSearchController extends Controller
++{
++    /**
++     * Display upcoming travel schedules that still have available seats.
++     */
++    public function index(Request $request): View
++    {
++        $validated = $request->validate([
++            'asal' => ['nullable', 'string', 'max:100'],
++            'tujuan' => ['nullable', 'string', 'max:100'],
++            'tanggal' => ['nullable', 'date_format:Y-m-d'],
++        ]);
++
++        $filters = [
++            'asal' => trim($validated['asal'] ?? ''),
++            'tujuan' => trim($validated['tujuan'] ?? ''),
++            'tanggal' => $validated['tanggal'] ?? '',
++        ];
++
++        $schedules = DB::table('jadwal_travel as jadwal')
++            ->join('armada as armada', 'armada.id_armada', '=', 'jadwal.id_armada')
++            ->join('akun_seller as seller', 'seller.id_akun_seller', '=', 'jadwal.id_akun_seller')
++            ->leftJoin('kursi as kursi', function (JoinClause $join): void {
++                $join->on('kursi.id_jadwal', '=', 'jadwal.id_jadwal')
++                    ->where('kursi.status_kursi', '=', 'tersedia');
++            })
++            ->select([
++                'jadwal.id_jadwal',
++                'jadwal.kota_asal',
++                'jadwal.kota_tujuan',
++                'jadwal.tanggal_berangkat',
++                'jadwal.jam_berangkat',
++                'jadwal.jam_tiba',
++                'armada.nama_kendaraan',
++                'armada.jenis_kendaraan',
++                'seller.nama_seller',
++                DB::raw('COUNT(kursi.id_kursi) AS kursi_tersedia'),
++            ])
++            ->where('jadwal.tanggal_berangkat', '>=', today()->toDateString())
++            ->when($filters['asal'] !== '', function ($query) use ($filters): void {
++                $query->where('jadwal.kota_asal', 'like', '%'.$filters['asal'].'%');
++            })
++            ->when($filters['tujuan'] !== '', function ($query) use ($filters): void {
++                $query->where('jadwal.kota_tujuan', 'like', '%'.$filters['tujuan'].'%');
++            })
++            ->when($filters['tanggal'] !== '', function ($query) use ($filters): void {
++                $query->whereDate('jadwal.tanggal_berangkat', $filters['tanggal']);
++            })
++            ->groupBy([
++                'jadwal.id_jadwal',
++                'jadwal.kota_asal',
++                'jadwal.kota_tujuan',
++                'jadwal.tanggal_berangkat',
++                'jadwal.jam_berangkat',
++                'jadwal.jam_tiba',
++                'armada.nama_kendaraan',
++                'armada.jenis_kendaraan',
++                'seller.nama_seller',
++            ])
++            ->havingRaw('COUNT(kursi.id_kursi) > 0')
++            ->orderBy('jadwal.tanggal_berangkat')
++            ->orderBy('jadwal.jam_berangkat')
++            ->paginate(10)
++            ->withQueryString();
++
++        return view('buyer.booking.search', [
++            'schedules' => $schedules,
++            'filters' => $filters,
++        ]);
++    }
++}
+diff --git a/resources/views/buyer/booking/search.blade.php b/resources/views/buyer/booking/search.blade.php
+index 62002f2..c531175 100644
+--- a/resources/views/buyer/booking/search.blade.php
++++ b/resources/views/buyer/booking/search.blade.php
+@@ -1,7 +1,135 @@
+ @extends('layouts.placeholder')
++
+ @section('page-title', 'Cari Jadwal Travel')
+ @section('user-role', 'buyer')
+-@section('active-nav', 'pesanan')
++@section('active-nav', 'travel')
++
+ @section('content')
+-<div class="section-heading "><h1>Cari Perjalanan</h1><p>Temukan jadwal travel sesuai kebutuhan Anda.</p></div><section class="card no-top-pad"><form data-demo-navigate="{{ url('/preview/buyer/booking/search') }}" method="post" class="stack form-demo"><label class="field"><span>Kota Asal</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg><input type="text" name="asal" placeholder="Surabaya" ></div></label><label class="field"><span>Kota Tujuan</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg><input type="text" name="tujuan" placeholder="Malang" ></div></label><label class="field"><span>Tanggal Berangkat</span><div class="field-control"><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg><input type="date" name="tanggal" placeholder="" ></div></label><button type="submit" class="btn primary block">Tampilkan Jadwal <svg class="icon " aria-hidden="true"><use href="#i-arrow-right"></use></svg></button></form></section><section class="section"><div class="section-label"><h2>Jadwal Tersedia</h2></div><span class="pill soft">Semua</span> <span class="pill soft">Harga Terendah</span> <span class="pill soft">Berangkat Pagi</span><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>14:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>16:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 125.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>09:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>11:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 115.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section><section class="card ticket-card"><div class="flex-between"><span class="pill success">Tersedia</span><small class="muted">SkyHigh Airways</small></div><div class="ticket-times"><strong>17:00</strong><span class="ticket-connector">──── <svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg> ────</span><strong>19:30</strong></div><div class="flex-between muted"><span>Surabaya → Malang</span><span>2j 30m</span></div><hr><div class="flex-between"><div><small class="muted">Mulai dari</small><div class="price">Rp 135.000</div></div><a class="btn primary small" href="{{ url('/preview/buyer/booking/detail') }}" >Pilih</a></div></section></section>
++    <div class="section-heading">
++        <h1>Cari Perjalanan</h1>
++        <p>Temukan jadwal travel sesuai kebutuhan Anda.</p>
++    </div>
++
++    <section class="card no-top-pad">
++        <form action="{{ route('buyer.travel.index') }}" method="GET" class="stack">
++            <label class="field">
++                <span>Kota Asal</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
++                    <input
++                        type="text"
++                        name="asal"
++                        value="{{ old('asal', $filters['asal']) }}"
++                        maxlength="100"
++                        placeholder="Contoh: Surabaya"
++                    >
++                </div>
++                @error('asal')
++                    <small class="muted">{{ $message }}</small>
++                @enderror
++            </label>
++
++            <label class="field">
++                <span>Kota Tujuan</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
++                    <input
++                        type="text"
++                        name="tujuan"
++                        value="{{ old('tujuan', $filters['tujuan']) }}"
++                        maxlength="100"
++                        placeholder="Contoh: Malang"
++                    >
++                </div>
++                @error('tujuan')
++                    <small class="muted">{{ $message }}</small>
++                @enderror
++            </label>
++
++            <label class="field">
++                <span>Tanggal Berangkat</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
++                    <input
++                        type="date"
++                        name="tanggal"
++                        value="{{ old('tanggal', $filters['tanggal']) }}"
++                    >
++                </div>
++                @error('tanggal')
++                    <small class="muted">{{ $message }}</small>
++                @enderror
++            </label>
++
++            <button type="submit" class="btn primary block">
++                Tampilkan Jadwal
++                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
++            </button>
++
++            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
++                <a href="{{ route('buyer.travel.index') }}" class="btn outline block">Reset Pencarian</a>
++            @endif
++        </form>
++    </section>
++
++    <section class="section">
++        <div class="section-label">
++            <h2>Jadwal Tersedia</h2>
++        </div>
++
++        @if ($schedules->isEmpty())
++            <section class="card">
++                <h3>Jadwal belum tersedia</h3>
++                <p class="muted">
++                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
++                        Tidak ditemukan jadwal dengan kriteria pencarian tersebut. Coba ubah kota atau tanggal keberangkatan.
++                    @else
++                        Saat ini belum ada jadwal keberangkatan dengan kursi yang tersedia.
++                    @endif
++                </p>
++            </section>
++        @else
++            <p class="muted">Menampilkan {{ $schedules->total() }} jadwal yang memiliki kursi tersedia.</p>
++
++            @foreach ($schedules as $schedule)
++                <section class="card ticket-card">
++                    <div class="flex-between">
++                        <span class="pill success">{{ $schedule->kursi_tersedia }} kursi tersedia</span>
++                        <small class="muted">{{ $schedule->nama_seller }}</small>
++                    </div>
++
++                    <div class="ticket-times">
++                        <strong>{{ substr($schedule->jam_berangkat, 0, 5) }}</strong>
++                        <span class="ticket-connector">
++                            ────
++                            <svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg>
++                            ────
++                        </span>
++                        <strong>{{ $schedule->jam_tiba ? substr($schedule->jam_tiba, 0, 5) : '—' }}</strong>
++                    </div>
++
++                    <div class="flex-between muted">
++                        <span>{{ $schedule->kota_asal }} → {{ $schedule->kota_tujuan }}</span>
++                        <span>{{ \Illuminate\Support\Carbon::parse($schedule->tanggal_berangkat)->format('d/m/Y') }}</span>
++                    </div>
++
++                    <hr>
++
++                    <div class="flex-between">
++                        <div>
++                            <small class="muted">Armada</small>
++                            <div class="price">{{ $schedule->nama_kendaraan }}</div>
++                            @if ($schedule->jenis_kendaraan)
++                                <small class="muted">{{ $schedule->jenis_kendaraan }}</small>
++                            @endif
++                        </div>
++                    </div>
++                </section>
++            @endforeach
++
++            <div class="section">
++                {{ $schedules->links() }}
++            </div>
++        @endif
++    </section>
+ @endsection
+diff --git a/resources/views/layouts/placeholder.blade.php b/resources/views/layouts/placeholder.blade.php
+index 7120c33..5a82674 100644
+--- a/resources/views/layouts/placeholder.blade.php
++++ b/resources/views/layouts/placeholder.blade.php
+@@ -72,7 +72,7 @@
+         @else
+           <a class="{{ $nav === 'home' ? 'active' : '' }}" href="{{ url('/') }}"><svg class="icon"><use href="#i-home"></use></svg><small>Beranda</small></a>
+           <a class="{{ $nav === 'pesanan' ? 'active' : '' }}" href="{{ url('/preview/buyer/booking/my-bookings') }}"><svg class="icon"><use href="#i-ticket"></use></svg><small>Pesanan</small></a>
+-          <a href="{{ url('/preview/buyer/booking/search') }}"><svg class="icon"><use href="#i-bus"></use></svg><small>Travel</small></a>
++          <a class="{{ $nav === 'travel' ? 'active' : '' }}" href="{{ route('buyer.travel.index') }}"><svg class="icon"><use href="#i-bus"></use></svg><small>Travel</small></a>
+           <a class="{{ $nav === 'notifikasi' ? 'active' : '' }}" href="{{ url('/preview/buyer/notifications/index') }}"><svg class="icon"><use href="#i-bell"></use></svg><small>Notif</small></a>
+           <a class="{{ $nav === 'profil' ? 'active' : '' }}" href="{{ url('/preview/buyer/profile/index') }}"><svg class="icon"><use href="#i-user"></use></svg><small>Profil</small></a>
+         @endif
+diff --git a/routes/web.php b/routes/web.php
+index 7ac07f4..7b221cc 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -1,11 +1,15 @@
+ <?php
+ 
++use App\Http\Controllers\Buyer\TravelSearchController;
+ use Illuminate\Support\Facades\Route;
+ 
+ Route::get('/', function () {
+     return view('buyer.home');
+ });
+ 
++Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
++    ->name('buyer.travel.index');
++
+ Route::view('/buyer/login', 'buyer.login')->name('buyer.login');
+ 
+ 
+diff --git a/tests/Feature/BuyerTravelSearchTest.php b/tests/Feature/BuyerTravelSearchTest.php
+new file mode 100644
+index 0000000..342c3f8
+--- /dev/null
++++ b/tests/Feature/BuyerTravelSearchTest.php
+@@ -0,0 +1,145 @@
++<?php
++
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++beforeEach(function (): void {
++    Schema::dropIfExists('kursi');
++    Schema::dropIfExists('jadwal_travel');
++    Schema::dropIfExists('armada');
++    Schema::dropIfExists('akun_seller');
++
++    Schema::create('akun_seller', function (Blueprint $table): void {
++        $table->bigIncrements('id_akun_seller');
++        $table->string('nama_seller');
++    });
++
++    Schema::create('armada', function (Blueprint $table): void {
++        $table->bigIncrements('id_armada');
++        $table->unsignedBigInteger('id_akun_seller');
++        $table->string('nama_kendaraan');
++        $table->string('jenis_kendaraan')->nullable();
++    });
++
++    Schema::create('jadwal_travel', function (Blueprint $table): void {
++        $table->bigIncrements('id_jadwal');
++        $table->unsignedBigInteger('id_akun_seller');
++        $table->unsignedBigInteger('id_armada');
++        $table->string('kota_asal', 100);
++        $table->string('kota_tujuan', 100);
++        $table->date('tanggal_berangkat');
++        $table->time('jam_berangkat');
++        $table->time('jam_tiba')->nullable();
++    });
++
++    Schema::create('kursi', function (Blueprint $table): void {
++        $table->bigIncrements('id_kursi');
++        $table->unsignedBigInteger('id_jadwal');
++        $table->string('nomor_kursi', 10);
++        $table->string('status_kursi', 40)->default('tersedia');
++    });
++});
++
++function createTravelScheduleFixture(
++    string $origin,
++    string $destination,
++    string $departureDate,
++    string $departureTime = '08:00:00',
++    int $availableSeats = 2,
++    int $bookedSeats = 0,
++): void {
++    $sellerId = DB::table('akun_seller')->insertGetId([
++        'nama_seller' => 'TravSure Travel',
++    ]);
++
++    $vehicleId = DB::table('armada')->insertGetId([
++        'id_akun_seller' => $sellerId,
++        'nama_kendaraan' => 'Toyota Hiace',
++        'jenis_kendaraan' => 'Minibus',
++    ]);
++
++    $scheduleId = DB::table('jadwal_travel')->insertGetId([
++        'id_akun_seller' => $sellerId,
++        'id_armada' => $vehicleId,
++        'kota_asal' => $origin,
++        'kota_tujuan' => $destination,
++        'tanggal_berangkat' => $departureDate,
++        'jam_berangkat' => $departureTime,
++        'jam_tiba' => '11:00:00',
++    ]);
++
++    for ($seat = 1; $seat <= $availableSeats; $seat++) {
++        DB::table('kursi')->insert([
++            'id_jadwal' => $scheduleId,
++            'nomor_kursi' => 'A'.$seat,
++            'status_kursi' => 'tersedia',
++        ]);
++    }
++
++    for ($seat = 1; $seat <= $bookedSeats; $seat++) {
++        DB::table('kursi')->insert([
++            'id_jadwal' => $scheduleId,
++            'nomor_kursi' => 'B'.$seat,
++            'status_kursi' => 'terpesan',
++        ]);
++    }
++}
++
++test('buyer can view upcoming schedules that still have available seats', function (): void {
++    createTravelScheduleFixture(
++        'Surabaya',
++        'Malang',
++        today()->addDays(2)->toDateString(),
++        '08:00:00',
++        availableSeats: 3,
++        bookedSeats: 1,
++    );
++
++    createTravelScheduleFixture(
++        'Surabaya',
++        'Batu',
++        today()->addDays(3)->toDateString(),
++        availableSeats: 0,
++    );
++
++    createTravelScheduleFixture(
++        'Surabaya',
++        'Sidoarjo',
++        today()->subDay()->toDateString(),
++        availableSeats: 2,
++    );
++
++    $this->get(route('buyer.travel.index'))
++        ->assertOk()
++        ->assertViewIs('buyer.booking.search')
++        ->assertSee('Surabaya')
++        ->assertSee('Malang')
++        ->assertSee('3 kursi tersedia')
++        ->assertDontSee('Batu')
++        ->assertDontSee('Sidoarjo');
++});
++
++test('buyer can filter schedules by origin destination and departure date', function (): void {
++    $departureDate = today()->addDays(4)->toDateString();
++
++    createTravelScheduleFixture('Jakarta', 'Yogyakarta', $departureDate);
++    createTravelScheduleFixture('Surabaya', 'Malang', $departureDate);
++
++    $this->get(route('buyer.travel.index', [
++        'asal' => 'Jakarta',
++        'tujuan' => 'Yogyakarta',
++        'tanggal' => $departureDate,
++    ]))
++        ->assertOk()
++        ->assertSee('Jakarta')
++        ->assertSee('Yogyakarta')
++        ->assertDontSee('Surabaya')
++        ->assertDontSee('Malang');
++});
++
++test('buyer search validates the departure date format', function (): void {
++    $this->get(route('buyer.travel.index', ['tanggal' => 'not-a-date']))
++        ->assertRedirect()
++        ->assertSessionHasErrors('tanggal');
++});

@@ -61,12 +61,44 @@
                 @enderror
             </label>
 
+            <label class="field">
+                <span>Tanggal Pulang (opsional)</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    <input
+                        type="date"
+                        name="tanggal_pulang"
+                        value="{{ old('tanggal_pulang', $filters['tanggal_pulang']) }}"
+                    >
+                </div>
+                @error('tanggal_pulang')
+                    <small class="muted">{{ $message }}</small>
+                @enderror
+            </label>
+
+            <label class="field">
+                <span>Jumlah Penumpang</span>
+                <div class="field-control">
+                    <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                    <input
+                        type="number"
+                        name="jumlah_penumpang"
+                        min="1"
+                        max="10"
+                        value="{{ old('jumlah_penumpang', $filters['jumlah_penumpang']) }}"
+                    >
+                </div>
+                @error('jumlah_penumpang')
+                    <small class="muted">{{ $message }}</small>
+                @enderror
+            </label>
+
             <button type="submit" class="btn primary block">
                 Tampilkan Jadwal
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
             </button>
 
-            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
+            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '' || $filters['tanggal_pulang'] !== '' || $filters['jumlah_penumpang'] > 1)
                 <a href="{{ route('buyer.travel.index') }}" class="btn outline block">Reset Pencarian</a>
             @endif
         </form>
@@ -81,7 +113,7 @@
             <section class="card">
                 <h3>Jadwal belum tersedia</h3>
                 <p class="muted">
-                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
+                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '' || $filters['tanggal_pulang'] !== '' || $filters['jumlah_penumpang'] > 1)
                         Tidak ditemukan jadwal dengan kriteria pencarian tersebut. Coba ubah kota atau tanggal keberangkatan.
                     @else
                         Saat ini belum ada jadwal keberangkatan dengan kursi yang tersedia.
