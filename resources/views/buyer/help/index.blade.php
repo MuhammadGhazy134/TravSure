@@ -6,13 +6,7 @@
 
 @section('content')
 
-{{--
-    $pusatBantuan dikirim dari FaqController@help (PusatBantuan::all()).
-    Di sini kita cari baris yang jenis_saluran-nya cocok dengan WhatsApp/Email/Telepon,
-    lalu ambil detail_kontak-nya. Dicocokkan pakai str_contains (tidak case sensitive)
-    supaya tetap jalan walau penulisan di database agak beda (misal "Whatsapp" vs "WhatsApp").
-    Kalau datanya belum ada di database, dikasih nilai default biar halaman tidak error.
---}}
+{{--$pusatBantuan dikirim dari FaqController@help (PusatBantuan::all()). Di sini kita cari baris yang jenis_saluran-nya cocok dengan WhatsApp/Email/Telepon, lalu ambil detail_kontak-nya. Dicocokkan pakai str_contains (tidak case sensitive), supaya tetap jalan walau penulisan di database agak beda (misal "Whatsapp" vs "WhatsApp"). Kalau datanya belum ada di database, dikasih nilai default biar halaman tidak error.--}}
 @php
     $pusatBantuan = $pusatBantuan ?? collect();
 
