@@ -1,0 +1,858 @@
+diff --git a/app/Http/Controllers/Buyer/BookingController.php b/app/Http/Controllers/Buyer/BookingController.php
+index 7bf21b4..2c2d398 100644
+--- a/app/Http/Controllers/Buyer/BookingController.php
++++ b/app/Http/Controllers/Buyer/BookingController.php
+@@ -19,50 +19,67 @@
+ class BookingController extends Controller
+ {
+     /**
+-     * Menampilkan detail jadwal yang dipilih buyer.
++     * Sequence step 18: pilihKursi().
++     * Menampilkan denah dan ketersediaan kursi pada jadwal.
+      */
+-    public function detail(JadwalTravel $jadwal): View
++    public function pilihKursi(JadwalTravel $jadwal): View
+     {
+         $this->pastikanJadwalAkanBerangkat($jadwal);
+ 
+         $jadwal->load('armada');
+ 
+-        return view('buyer.booking.detail', [
++        $kursiTerpilih = $this->kursiTerpilihDariSesi($jadwal);
++
++        return view('buyer.booking.seats', [
+             'jadwal' => $jadwal,
+-            'namaSeller' => $this->namaSeller($jadwal->id_akun_seller),
++            'seats' => $jadwal->kursi()->orderBy('nomor_kursi')->get(),
+             'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
++            'kursiTerpilih' => $kursiTerpilih,
+         ]);
+     }
+ 
+     /**
+-     * Menampilkan pilihan kursi pada jadwal.
++     * Sequence step 25: simpanKursiTerpilih().
++     * Memvalidasi kursi (step 26-27) lalu menyimpannya sementara di sesi.
+      */
+-    public function seats(JadwalTravel $jadwal): View
++    public function simpanKursiTerpilih(Request $request, JadwalTravel $jadwal): RedirectResponse
+     {
+         $this->pastikanJadwalAkanBerangkat($jadwal);
+ 
+-        $jadwal->load('armada');
+-
+-        return view('buyer.booking.seats', [
+-            'jadwal' => $jadwal,
+-            'seats' => $jadwal->kursi()->orderBy('nomor_kursi')->get(),
+-            'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
++        $request->validate([
++            'id_kursi' => ['required', 'integer'],
++        ], [
++            'id_kursi.required' => 'Pilih kursi terlebih dahulu.',
+         ]);
++
++        $kursi = $jadwal->kursi()->find($request->integer('id_kursi'));
++
++        if (! $kursi || $kursi->status_kursi !== Kursi::STATUS_TERSEDIA) {
++            $request->session()->forget($this->kunciSesiKursi($jadwal));
++
++            return redirect()
++                ->route('buyer.booking.seats', $jadwal)
++                ->withErrors(['id_kursi' => 'Kursi yang dipilih sudah tidak tersedia.']);
++        }
++
++        $request->session()->put($this->kunciSesiKursi($jadwal), $kursi->id_kursi);
++
++        return redirect()->route('buyer.booking.seats', $jadwal);
+     }
+ 
+     /**
+      * Menampilkan formulir data penumpang untuk kursi terpilih.
+      */
+-    public function passenger(Request $request, JadwalTravel $jadwal): View|RedirectResponse
++    public function passenger(JadwalTravel $jadwal): View|RedirectResponse
+     {
+         $this->pastikanJadwalAkanBerangkat($jadwal);
+ 
+-        $kursi = $jadwal->kursi()->find($request->integer('id_kursi'));
++        $kursi = $this->kursiTerpilihDariSesi($jadwal);
+ 
+-        if (! $kursi || $kursi->status_kursi !== Kursi::STATUS_TERSEDIA) {
++        if (! $kursi) {
+             return redirect()
+                 ->route('buyer.booking.seats', $jadwal)
+-                ->withErrors(['id_kursi' => 'Kursi yang dipilih sudah tidak tersedia.']);
++                ->withErrors(['id_kursi' => 'Pilih kursi terlebih dahulu.']);
+         }
+ 
+         $jadwal->load('armada');
+@@ -78,9 +95,11 @@ public function passenger(Request $request, JadwalTravel $jadwal): View|Redirect
+     }
+ 
+     /**
+-     * Menyimpan pemesanan baru beserta data pembayaran awal.
++     * Sequence step 37: simpanPemesanan().
++     * Menyimpan data pemesanan (status pending), lalu menampilkan halaman
++     * pembayaran (step 40). Data pembayaran baru dibuat saat prosesPembayaran().
+      */
+-    public function store(StoreBookingRequest $request, JadwalTravel $jadwal): RedirectResponse
++    public function simpanPemesanan(StoreBookingRequest $request, JadwalTravel $jadwal): RedirectResponse
+     {
+         $this->pastikanJadwalAkanBerangkat($jadwal);
+ 
+@@ -122,32 +141,36 @@ public function store(StoreBookingRequest $request, JadwalTravel $jadwal): Redir
+                 'tanggal_pemesanan' => now(),
+             ]);
+ 
+-            Pembayaran::create([
+-                'id_pemesanan' => $pemesanan->id_pemesanan,
+-                'metode_pembayaran' => 'Belum dipilih',
+-                'harga_tiket' => $hargaTiket,
+-                'biaya_layanan' => Pembayaran::BIAYA_LAYANAN,
+-                'total_pembayaran' => $hargaTiket + Pembayaran::BIAYA_LAYANAN,
+-                'status_pembayaran' => Pembayaran::STATUS_PENDING,
+-            ]);
+-
+             return $pemesanan;
+         });
+ 
++        $request->session()->forget($this->kunciSesiKursi($jadwal));
++
+         return redirect()->route('buyer.booking.payment', $pemesanan);
+     }
+ 
+     /**
+-     * Menampilkan bukti pemesanan setelah pembayaran.
++     * Sequence step 40-41: menampilkan halaman pembayaran
++     * (harga tiket, biaya layanan, total pembayaran, metode pembayaran).
+      */
+-    public function success(PemesananTravel $pemesanan): View
++    public function halamanPembayaran(PemesananTravel $pemesanan): View|RedirectResponse
+     {
+         Gate::authorize('view', $pemesanan);
+ 
+-        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang', 'pembayaran']);
++        if ($pemesanan->status_pemesanan !== PemesananTravel::STATUS_PENDING) {
++            return redirect()->route('buyer.booking.success', $pemesanan);
++        }
++
++        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang']);
++
++        $hargaTiket = (float) $pemesanan->total_harga;
+ 
+-        return view('buyer.booking.payment-success', [
++        return view('buyer.booking.payment', [
+             'pemesanan' => $pemesanan,
++            'hargaTiket' => $hargaTiket,
++            'biayaLayanan' => Pembayaran::BIAYA_LAYANAN,
++            'totalPembayaran' => $hargaTiket + Pembayaran::BIAYA_LAYANAN,
++            'metodePembayaran' => Pembayaran::daftarMetode(),
+         ]);
+     }
+ 
+@@ -159,11 +182,25 @@ private function pastikanJadwalAkanBerangkat(JadwalTravel $jadwal): void
+         abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
+     }
+ 
+-    private function namaSeller(int $sellerId): string
++    private function kunciSesiKursi(JadwalTravel $jadwal): string
+     {
+-        return (string) DB::table('akun_seller')
+-            ->where('id_akun_seller', $sellerId)
+-            ->value('nama_seller');
++        return 'kursi_terpilih.'.$jadwal->id_jadwal;
++    }
++
++    /**
++     * Kursi yang disimpan di sesi, hanya jika masih tersedia.
++     */
++    private function kursiTerpilihDariSesi(JadwalTravel $jadwal): ?Kursi
++    {
++        $idKursi = session($this->kunciSesiKursi($jadwal));
++
++        if (! $idKursi) {
++            return null;
++        }
++
++        $kursi = $jadwal->kursi()->find($idKursi);
++
++        return $kursi && $kursi->status_kursi === Kursi::STATUS_TERSEDIA ? $kursi : null;
+     }
+ 
+     /**
+diff --git a/app/Http/Controllers/Buyer/PaymentController.php b/app/Http/Controllers/Buyer/PaymentController.php
+index 18e9318..daef4c5 100644
+--- a/app/Http/Controllers/Buyer/PaymentController.php
++++ b/app/Http/Controllers/Buyer/PaymentController.php
+@@ -3,6 +3,7 @@
+ namespace App\Http\Controllers\Buyer;
+ 
+ use App\Http\Controllers\Controller;
++use App\Models\Notifikasi;
+ use App\Models\Pembayaran;
+ use App\Models\PemesananTravel;
+ use Illuminate\Http\RedirectResponse;
+@@ -15,9 +16,11 @@
+ class PaymentController extends Controller
+ {
+     /**
+-     * Menampilkan halaman pembayaran untuk pemesanan milik buyer.
++     * Sequence step 45: prosesPembayaran().
++     * Menyimpan data pembayaran (46-47), memperbarui status pemesanan (48-49),
++     * lalu mengirim notifikasi e-ticket (50-51).
+      */
+-    public function show(PemesananTravel $pemesanan): View|RedirectResponse
++    public function prosesPembayaran(Request $request, PemesananTravel $pemesanan): RedirectResponse
+     {
+         Gate::authorize('view', $pemesanan);
+ 
+@@ -25,32 +28,6 @@ public function show(PemesananTravel $pemesanan): View|RedirectResponse
+             return redirect()->route('buyer.booking.success', $pemesanan);
+         }
+ 
+-        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang', 'pembayaran']);
+-
+-        $pembayaran = $pemesanan->pembayaran;
+-
+-        abort_unless($pembayaran, 404);
+-
+-        return view('buyer.booking.payment', [
+-            'pemesanan' => $pemesanan,
+-            'pembayaran' => $pembayaran,
+-            'metodePembayaran' => Pembayaran::daftarMetode(),
+-        ]);
+-    }
+-
+-    /**
+-     * Memproses pembayaran simulasi dan mengonfirmasi pemesanan.
+-     */
+-    public function pay(Request $request, PemesananTravel $pemesanan): RedirectResponse
+-    {
+-        Gate::authorize('view', $pemesanan);
+-
+-        if ($pemesanan->status_pemesanan !== PemesananTravel::STATUS_PENDING) {
+-            return redirect()->route('buyer.booking.success', $pemesanan);
+-        }
+-
+-        abort_unless($pemesanan->pembayaran, 404);
+-
+         $validated = $request->validate([
+             'metode_pembayaran' => [
+                 'required',
+@@ -63,21 +40,71 @@ public function pay(Request $request, PemesananTravel $pemesanan): RedirectRespo
+         ]);
+ 
+         DB::transaction(function () use ($pemesanan, $validated): void {
+-            $pembayaran = $pemesanan->pembayaran;
+-
+-            if ($pembayaran) {
+-                $pembayaran->update([
+-                    'metode_pembayaran' => $validated['metode_pembayaran'],
+-                    'status_pembayaran' => Pembayaran::STATUS_LUNAS,
+-                    'waktu_pembayaran' => now(),
+-                ]);
++            $pemesanan = PemesananTravel::query()
++                ->lockForUpdate()
++                ->findOrFail($pemesanan->getKey());
++
++            if ($pemesanan->status_pemesanan !== PemesananTravel::STATUS_PENDING) {
++                return;
+             }
+ 
++            $hargaTiket = (float) $pemesanan->total_harga;
++
++            // Step 46-47: simpan data pembayaran.
++            Pembayaran::create([
++                'id_pemesanan' => $pemesanan->id_pemesanan,
++                'metode_pembayaran' => $validated['metode_pembayaran'],
++                'harga_tiket' => $hargaTiket,
++                'biaya_layanan' => Pembayaran::BIAYA_LAYANAN,
++                'total_pembayaran' => $hargaTiket + Pembayaran::BIAYA_LAYANAN,
++                'status_pembayaran' => Pembayaran::STATUS_LUNAS,
++                'waktu_pembayaran' => now(),
++            ]);
++
++            // Step 48-49: perbarui status pemesanan.
+             $pemesanan->update([
+                 'status_pemesanan' => PemesananTravel::STATUS_DIKONFIRMASI,
+             ]);
++
++            // Step 50-51: kirim notifikasi e-ticket.
++            $this->kirimNotifikasiETicket($pemesanan);
+         });
+ 
+         return redirect()->route('buyer.booking.success', $pemesanan);
+     }
++
++    /**
++     * Sequence step 52-53: menampilkan halaman pembayaran berhasil
++     * (ID booking, rute, kursi, total pembayaran, dan e-ticket).
++     */
++    public function success(PemesananTravel $pemesanan): View
++    {
++        Gate::authorize('view', $pemesanan);
++
++        $pemesanan->load(['jadwal.armada', 'kursi', 'penumpang', 'pembayaran']);
++
++        return view('buyer.booking.payment-success', [
++            'pemesanan' => $pemesanan,
++        ]);
++    }
++
++    private function kirimNotifikasiETicket(PemesananTravel $pemesanan): void
++    {
++        $pemesanan->load(['jadwal', 'kursi']);
++
++        Notifikasi::create([
++            'id_akun_buyer' => $pemesanan->id_akun_buyer,
++            'id_pemesanan' => $pemesanan->id_pemesanan,
++            'judul' => 'E-ticket '.$pemesanan->kode_booking,
++            'isi_pesan' => sprintf(
++                'Pembayaran berhasil. E-ticket untuk perjalanan %s - %s pada %s pukul %s, kursi %s, telah diterbitkan dengan kode booking %s.',
++                $pemesanan->jadwal->kota_asal,
++                $pemesanan->jadwal->kota_tujuan,
++                $pemesanan->jadwal->tanggal_berangkat->format('d/m/Y'),
++                substr((string) $pemesanan->jadwal->jam_berangkat, 0, 5),
++                $pemesanan->kursi->nomor_kursi,
++                $pemesanan->kode_booking,
++            ),
++        ]);
++    }
+ }
+diff --git a/app/Http/Controllers/Buyer/TravelSearchController.php b/app/Http/Controllers/Buyer/TravelSearchController.php
+index fed654e..5ef1234 100644
+--- a/app/Http/Controllers/Buyer/TravelSearchController.php
++++ b/app/Http/Controllers/Buyer/TravelSearchController.php
+@@ -3,6 +3,7 @@
+ namespace App\Http\Controllers\Buyer;
+ 
+ use App\Http\Controllers\Controller;
++use App\Models\JadwalTravel;
+ use Illuminate\Database\Query\JoinClause;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\DB;
+@@ -11,20 +12,25 @@
+ class TravelSearchController extends Controller
+ {
+     /**
+-     * Display upcoming travel schedules that still have available seats.
++     * Sequence step 4: cariJadwal().
++     * Menampilkan jadwal yang akan berangkat dan masih punya kursi tersedia.
+      */
+-    public function index(Request $request): View
++    public function cariJadwal(Request $request): View
+     {
+         $validated = $request->validate([
+             'asal' => ['nullable', 'string', 'max:100'],
+             'tujuan' => ['nullable', 'string', 'max:100'],
+             'tanggal' => ['nullable', 'date_format:Y-m-d'],
++            'tanggal_pulang' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal'],
++            'jumlah_penumpang' => ['nullable', 'integer', 'min:1', 'max:10'],
+         ]);
+ 
+         $filters = [
+             'asal' => trim($validated['asal'] ?? ''),
+             'tujuan' => trim($validated['tujuan'] ?? ''),
+             'tanggal' => $validated['tanggal'] ?? '',
++            'tanggal_pulang' => $validated['tanggal_pulang'] ?? '',
++            'jumlah_penumpang' => (int) ($validated['jumlah_penumpang'] ?? 1),
+         ];
+ 
+         $schedules = DB::table('jadwal_travel as jadwal')
+@@ -69,7 +75,7 @@ public function index(Request $request): View
+                 'armada.jenis_kendaraan',
+                 'seller.nama_seller',
+             ])
+-            ->havingRaw('COUNT(kursi.id_kursi) > 0')
++            ->havingRaw('COUNT(kursi.id_kursi) >= ?', [$filters['jumlah_penumpang']])
+             ->orderBy('jadwal.tanggal_berangkat')
+             ->orderBy('jadwal.jam_berangkat')
+             ->paginate(10)
+@@ -80,4 +86,23 @@ public function index(Request $request): View
+             'filters' => $filters,
+         ]);
+     }
++
++    /**
++     * Sequence step 11: detailJadwal().
++     * Menampilkan detail perjalanan, harga tiket, dan fasilitas.
++     */
++    public function detailJadwal(JadwalTravel $jadwal): View
++    {
++        abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
++
++        $jadwal->load('armada');
++
++        return view('buyer.booking.detail', [
++            'jadwal' => $jadwal,
++            'namaSeller' => (string) DB::table('akun_seller')
++                ->where('id_akun_seller', $jadwal->id_akun_seller)
++                ->value('nama_seller'),
++            'jumlahKursiTersedia' => $jadwal->kursiTersedia()->count(),
++        ]);
++    }
+ }
+diff --git a/app/Models/Notifikasi.php b/app/Models/Notifikasi.php
+new file mode 100644
+index 0000000..3c01037
+--- /dev/null
++++ b/app/Models/Notifikasi.php
+@@ -0,0 +1,29 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++
++class Notifikasi extends Model
++{
++    protected $table = 'notifikasi';
++
++    protected $primaryKey = 'id_notifikasi';
++
++    public $timestamps = false;
++
++    protected $fillable = [
++        'id_akun_buyer',
++        'id_akun_seller',
++        'id_pemesanan',
++        'judul',
++        'isi_pesan',
++        'estimasi_kedatangan',
++    ];
++
++    public function pemesanan(): BelongsTo
++    {
++        return $this->belongsTo(PemesananTravel::class, 'id_pemesanan', 'id_pemesanan');
++    }
++}
+diff --git a/resources/views/buyer/booking/payment.blade.php b/resources/views/buyer/booking/payment.blade.php
+index 0357a65..ffaa0e3 100644
+--- a/resources/views/buyer/booking/payment.blade.php
++++ b/resources/views/buyer/booking/payment.blade.php
+@@ -6,9 +6,6 @@
+ 
+ @section('content')
+     @php
+-        $hargaTiket = (float) $pembayaran->harga_tiket;
+-        $biayaLayanan = (float) $pembayaran->biaya_layanan;
+-        $totalPembayaran = (float) $pembayaran->total_pembayaran;
+         $metodeTerpilih = old('metode_pembayaran', array_key_first($metodePembayaran));
+     @endphp
+ 
+diff --git a/resources/views/buyer/booking/search.blade.php b/resources/views/buyer/booking/search.blade.php
+index e58e4be..3690885 100644
+--- a/resources/views/buyer/booking/search.blade.php
++++ b/resources/views/buyer/booking/search.blade.php
+@@ -61,12 +61,44 @@
+                 @enderror
+             </label>
+ 
++            <label class="field">
++                <span>Tanggal Pulang (opsional)</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
++                    <input
++                        type="date"
++                        name="tanggal_pulang"
++                        value="{{ old('tanggal_pulang', $filters['tanggal_pulang']) }}"
++                    >
++                </div>
++                @error('tanggal_pulang')
++                    <small class="muted">{{ $message }}</small>
++                @enderror
++            </label>
++
++            <label class="field">
++                <span>Jumlah Penumpang</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
++                    <input
++                        type="number"
++                        name="jumlah_penumpang"
++                        min="1"
++                        max="10"
++                        value="{{ old('jumlah_penumpang', $filters['jumlah_penumpang']) }}"
++                    >
++                </div>
++                @error('jumlah_penumpang')
++                    <small class="muted">{{ $message }}</small>
++                @enderror
++            </label>
++
+             <button type="submit" class="btn primary block">
+                 Tampilkan Jadwal
+                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+             </button>
+ 
+-            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
++            @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '' || $filters['tanggal_pulang'] !== '' || $filters['jumlah_penumpang'] > 1)
+                 <a href="{{ route('buyer.travel.index') }}" class="btn outline block">Reset Pencarian</a>
+             @endif
+         </form>
+@@ -81,7 +113,7 @@
+             <section class="card">
+                 <h3>Jadwal belum tersedia</h3>
+                 <p class="muted">
+-                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '')
++                    @if ($filters['asal'] !== '' || $filters['tujuan'] !== '' || $filters['tanggal'] !== '' || $filters['tanggal_pulang'] !== '' || $filters['jumlah_penumpang'] > 1)
+                         Tidak ditemukan jadwal dengan kriteria pencarian tersebut. Coba ubah kota atau tanggal keberangkatan.
+                     @else
+                         Saat ini belum ada jadwal keberangkatan dengan kursi yang tersedia.
+diff --git a/resources/views/buyer/booking/seats.blade.php b/resources/views/buyer/booking/seats.blade.php
+index 2cf4940..0d48827 100644
+--- a/resources/views/buyer/booking/seats.blade.php
++++ b/resources/views/buyer/booking/seats.blade.php
+@@ -61,7 +61,9 @@
+                 <span>Semua kursi pada jadwal ini sudah dipesan. Silakan pilih jadwal lain.</span>
+             </div>
+         @else
+-            <form action="{{ route('buyer.booking.passenger', $jadwal) }}" method="GET" id="seat-form">
++            <form action="{{ route('buyer.booking.seats.store', $jadwal) }}" method="POST" id="seat-form">
++                @csrf
++
+                 @error('id_kursi')
+                     <div class="notice danger">
+                         <svg class="icon" aria-hidden="true"><use href="#i-alert-circle"></use></svg>
+@@ -79,7 +81,7 @@
+                                 name="id_kursi"
+                                 value="{{ $seat->id_kursi }}"
+                                 data-nomor="{{ $seat->nomor_kursi }}"
+-                                @checked(old('id_kursi') == $seat->id_kursi)
++                                @checked((int) old('id_kursi', $kursiTerpilih?->id_kursi) === (int) $seat->id_kursi)
+                                 @disabled(! $tersedia)
+                                 required
+                             >
+@@ -108,10 +110,21 @@ class="btn primary block disabled-link"
+                     id="seat-continue"
+                     disabled
+                 >
+-                    Lanjutkan
+-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
++                    Pilih Kursi Ini
+                 </button>
+             </form>
++
++            @if ($kursiTerpilih)
++                <div class="notice success">
++                    <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
++                    <span>Kursi {{ $kursiTerpilih->nomor_kursi }} terpilih.</span>
++                </div>
++
++                <a href="{{ route('buyer.booking.passenger', $jadwal) }}" class="btn primary block">
++                    Lengkapi Pesanan
++                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
++                </a>
++            @endif
+         @endif
+     </section>
+ @endsection
+diff --git a/resources/views/buyer/home.blade.php b/resources/views/buyer/home.blade.php
+index 2c45bb1..2fb0575 100644
+--- a/resources/views/buyer/home.blade.php
++++ b/resources/views/buyer/home.blade.php
+@@ -127,6 +127,33 @@ class="stack"
+ 
+             </label>
+ 
++            <label class="field">
++                <span>Tanggal Pulang (opsional)</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
++                    <input
++                        type="date"
++                        name="tanggal_pulang"
++                        min="{{ now('Asia/Jakarta')->toDateString() }}"
++                    >
++                </div>
++            </label>
++
++            <label class="field">
++                <span>Jumlah Penumpang</span>
++                <div class="field-control">
++                    <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
++                    <input
++                        type="number"
++                        name="jumlah_penumpang"
++                        min="1"
++                        max="10"
++                        value="1"
++                        required
++                    >
++                </div>
++            </label>
++
+             <button
+                 type="submit"
+                 class="btn primary block"
+diff --git a/routes/web.php b/routes/web.php
+index 9562d5d..17a1257 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -35,32 +35,35 @@
+ |--------------------------------------------------------------------------
+ */
+ 
+-Route::get('/buyer/travel', [TravelSearchController::class, 'index'])
++Route::get('/buyer/travel', [TravelSearchController::class, 'cariJadwal'])
+     ->name('buyer.travel.index');
+ 
+ Route::middleware('auth:buyer')
+     ->prefix('buyer')
+     ->name('buyer.')
+     ->group(function (): void {
+-        Route::get('/booking/{jadwal}/detail', [BookingController::class, 'detail'])
++        Route::get('/booking/{jadwal}/detail', [TravelSearchController::class, 'detailJadwal'])
+             ->name('booking.detail');
+ 
+-        Route::get('/booking/{jadwal}/seats', [BookingController::class, 'seats'])
++        Route::get('/booking/{jadwal}/seats', [BookingController::class, 'pilihKursi'])
+             ->name('booking.seats');
+ 
++        Route::post('/booking/{jadwal}/seats', [BookingController::class, 'simpanKursiTerpilih'])
++            ->name('booking.seats.store');
++
+         Route::get('/booking/{jadwal}/passenger', [BookingController::class, 'passenger'])
+             ->name('booking.passenger');
+ 
+-        Route::post('/booking/{jadwal}', [BookingController::class, 'store'])
++        Route::post('/booking/{jadwal}', [BookingController::class, 'simpanPemesanan'])
+             ->name('booking.store');
+ 
+-        Route::get('/booking/{pemesanan}/payment', [PaymentController::class, 'show'])
++        Route::get('/booking/{pemesanan}/payment', [BookingController::class, 'halamanPembayaran'])
+             ->name('booking.payment');
+ 
+-        Route::post('/booking/{pemesanan}/payment', [PaymentController::class, 'pay'])
++        Route::post('/booking/{pemesanan}/payment', [PaymentController::class, 'prosesPembayaran'])
+             ->name('booking.pay');
+ 
+-        Route::get('/booking/{pemesanan}/success', [BookingController::class, 'success'])
++        Route::get('/booking/{pemesanan}/success', [PaymentController::class, 'success'])
+             ->name('booking.success');
+ 
+         Route::get('/bookings', [MyBookingController::class, 'index'])
+diff --git a/tests/Feature/BuyerBookingTest.php b/tests/Feature/BuyerBookingTest.php
+index 122edeb..4761507 100644
+--- a/tests/Feature/BuyerBookingTest.php
++++ b/tests/Feature/BuyerBookingTest.php
+@@ -8,6 +8,7 @@
+ use Illuminate\Support\Facades\Schema;
+ 
+ beforeEach(function (): void {
++    Schema::dropIfExists('notifikasi');
+     Schema::dropIfExists('pembayaran');
+     Schema::dropIfExists('pemesanan_travel');
+     Schema::dropIfExists('penumpang');
+@@ -83,6 +84,16 @@
+         $table->string('status_pembayaran', 50)->default('pending');
+         $table->dateTime('waktu_pembayaran')->nullable();
+     });
++
++    Schema::create('notifikasi', function (Blueprint $table): void {
++        $table->bigIncrements('id_notifikasi');
++        $table->unsignedBigInteger('id_akun_buyer')->nullable();
++        $table->unsignedBigInteger('id_akun_seller')->nullable();
++        $table->unsignedBigInteger('id_pemesanan')->nullable();
++        $table->string('judul', 200);
++        $table->text('isi_pesan');
++        $table->string('estimasi_kedatangan', 100)->nullable();
++    });
+ });
+ 
+ function masukSebagaiBuyer(int $buyerId): void
+@@ -197,14 +208,45 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+         ->assertSeeText('A3');
+ });
+ 
++test('buyer dapat memilih kursi lalu kursi tersimpan di sesi', function (): void {
++    masukSebagaiBuyer(1);
++    $jadwal = buatJadwalTravel();
++
++    $this->post(route('buyer.booking.seats.store', $jadwal['jadwal_id']), [
++        'id_kursi' => $jadwal['kursi_ids'][0],
++    ])->assertRedirect(route('buyer.booking.seats', $jadwal['jadwal_id']));
++
++    $this->get(route('buyer.booking.seats', $jadwal['jadwal_id']))
++        ->assertOk()
++        ->assertViewHas('kursiTerpilih', fn ($kursi): bool => $kursi->nomor_kursi === 'A1')
++        ->assertSeeText('Kursi A1 terpilih')
++        ->assertSeeText('Lengkapi Pesanan');
++});
++
++test('kursi yang sudah terpesan tidak dapat disimpan sebagai kursi terpilih', function (): void {
++    masukSebagaiBuyer(1);
++    $jadwal = buatJadwalTravel();
++
++    DB::table('kursi')
++        ->where('id_kursi', $jadwal['kursi_ids'][0])
++        ->update(['status_kursi' => 'terpesan']);
++
++    $this->post(route('buyer.booking.seats.store', $jadwal['jadwal_id']), [
++        'id_kursi' => $jadwal['kursi_ids'][0],
++    ])
++        ->assertRedirect(route('buyer.booking.seats', $jadwal['jadwal_id']))
++        ->assertSessionHasErrors('id_kursi');
++});
++
+ test('buyer dapat membuka formulir data penumpang untuk kursi terpilih', function (): void {
+     masukSebagaiBuyer(1);
+     $jadwal = buatJadwalTravel();
+ 
+-    $this->get(route('buyer.booking.passenger', [
+-        'jadwal' => $jadwal['jadwal_id'],
++    $this->post(route('buyer.booking.seats.store', $jadwal['jadwal_id']), [
+         'id_kursi' => $jadwal['kursi_ids'][0],
+-    ]))
++    ]);
++
++    $this->get(route('buyer.booking.passenger', $jadwal['jadwal_id']))
+         ->assertOk()
+         ->assertViewIs('buyer.booking.form')
+         ->assertSeeText('Data Pemesanan')
+@@ -212,18 +254,28 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+         ->assertSeeText('Rp 125.000');
+ });
+ 
+-test('formulir penumpang dialihkan jika kursi sudah terpesan', function (): void {
++test('formulir penumpang dialihkan jika belum ada kursi terpilih', function (): void {
++    masukSebagaiBuyer(1);
++    $jadwal = buatJadwalTravel();
++
++    $this->get(route('buyer.booking.passenger', $jadwal['jadwal_id']))
++        ->assertRedirect(route('buyer.booking.seats', $jadwal['jadwal_id']))
++        ->assertSessionHasErrors('id_kursi');
++});
++
++test('formulir penumpang dialihkan jika kursi terpilih sudah terpesan', function (): void {
+     masukSebagaiBuyer(1);
+     $jadwal = buatJadwalTravel();
+ 
++    $this->post(route('buyer.booking.seats.store', $jadwal['jadwal_id']), [
++        'id_kursi' => $jadwal['kursi_ids'][0],
++    ]);
++
+     DB::table('kursi')
+         ->where('id_kursi', $jadwal['kursi_ids'][0])
+         ->update(['status_kursi' => 'terpesan']);
+ 
+-    $this->get(route('buyer.booking.passenger', [
+-        'jadwal' => $jadwal['jadwal_id'],
+-        'id_kursi' => $jadwal['kursi_ids'][0],
+-    ]))
++    $this->get(route('buyer.booking.passenger', $jadwal['jadwal_id']))
+         ->assertRedirect(route('buyer.booking.seats', $jadwal['jadwal_id']))
+         ->assertSessionHasErrors('id_kursi');
+ });
+@@ -261,13 +313,8 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+         'status_pemesanan' => PemesananTravel::STATUS_PENDING,
+     ]);
+ 
+-    $this->assertDatabaseHas('pembayaran', [
+-        'id_pemesanan' => $pemesanan->id_pemesanan,
+-        'harga_tiket' => 125000,
+-        'biaya_layanan' => 5000,
+-        'total_pembayaran' => 130000,
+-        'status_pembayaran' => Pembayaran::STATUS_PENDING,
+-    ]);
++    // Sesuai sequence diagram, data pembayaran baru dibuat saat prosesPembayaran().
++    $this->assertDatabaseCount('pembayaran', 0);
+ 
+     $this->assertDatabaseHas('kursi', [
+         'id_kursi' => $jadwal['kursi_ids'][0],
+@@ -355,10 +402,19 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+ 
+     $pembayaran = Pembayaran::firstOrFail();
+ 
+-    expect($pembayaran->status_pembayaran)->toBe(Pembayaran::STATUS_LUNAS)
++    expect($pembayaran->harga_tiket)->toBe('125000.00')
++        ->and($pembayaran->biaya_layanan)->toBe('5000.00')
++        ->and($pembayaran->total_pembayaran)->toBe('130000.00')
++        ->and($pembayaran->status_pembayaran)->toBe(Pembayaran::STATUS_LUNAS)
+         ->and($pembayaran->metode_pembayaran)->toBe(Pembayaran::METODE_EWALLET)
+         ->and($pembayaran->waktu_pembayaran)->not->toBeNull();
+ 
++    $this->assertDatabaseHas('notifikasi', [
++        'id_akun_buyer' => 3,
++        'id_pemesanan' => $pemesanan->id_pemesanan,
++        'judul' => 'E-ticket '.$pemesanan->kode_booking,
++    ]);
++
+     $this->get(route('buyer.booking.success', $pemesanan))
+         ->assertOk()
+         ->assertViewIs('buyer.booking.payment-success')
+@@ -386,6 +442,29 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+         'id_pemesanan' => $pemesanan->id_pemesanan,
+         'status_pemesanan' => PemesananTravel::STATUS_PENDING,
+     ]);
++    $this->assertDatabaseCount('pembayaran', 0);
++    $this->assertDatabaseCount('notifikasi', 0);
++});
++
++test('pembayaran yang sama tidak diproses dua kali', function (): void {
++    masukSebagaiBuyer(3);
++    $jadwal = buatJadwalTravel();
++
++    $this->post(
++        route('buyer.booking.store', $jadwal['jadwal_id']),
++        dataPemesanan($jadwal['kursi_ids'][0]),
++    );
++
++    $pemesanan = PemesananTravel::firstOrFail();
++
++    foreach (range(1, 2) as $ignored) {
++        $this->post(route('buyer.booking.pay', $pemesanan), [
++            'metode_pembayaran' => Pembayaran::METODE_TRANSFER,
++        ])->assertRedirect(route('buyer.booking.success', $pemesanan));
++    }
++
++    $this->assertDatabaseCount('pembayaran', 1);
++    $this->assertDatabaseCount('notifikasi', 1);
+ });
+ 
+ test('buyer tidak dapat mengakses pesanan milik buyer lain', function (): void {
+@@ -403,6 +482,9 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
+ 
+     $this->get(route('buyer.booking.payment', $pemesanan))->assertForbidden();
+     $this->get(route('buyer.booking.success', $pemesanan))->assertForbidden();
++    $this->post(route('buyer.booking.pay', $pemesanan), [
++        'metode_pembayaran' => Pembayaran::METODE_TRANSFER,
++    ])->assertForbidden();
+ });
+ 
+ test('daftar pesanan hanya menampilkan pesanan milik buyer yang login', function (): void {
+diff --git a/tests/Feature/BuyerTravelSearchTest.php b/tests/Feature/BuyerTravelSearchTest.php
+index c8c55be..54784bb 100644
+--- a/tests/Feature/BuyerTravelSearchTest.php
++++ b/tests/Feature/BuyerTravelSearchTest.php
+@@ -144,3 +144,29 @@ function createTravelScheduleFixture(
+         ->assertRedirect()
+         ->assertSessionHasErrors('tanggal');
+ });
++
++test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): void {
++    $departureDate = today()->addDays(4)->toDateString();
++
++    createTravelScheduleFixture('Jakarta', 'Bandung', $departureDate, availableSeats: 1);
++    createTravelScheduleFixture('Jakarta', 'Semarang', $departureDate, availableSeats: 3);
++
++    $this->get(route('buyer.travel.index', [
++        'asal' => 'Jakarta',
++        'tanggal' => $departureDate,
++        'jumlah_penumpang' => 2,
++    ]))
++        ->assertOk()
++        ->assertSeeText('Jakarta → Semarang')
++        ->assertDontSeeText('Jakarta → Bandung');
++});
++
++test('buyer search memvalidasi tanggal pulang dan jumlah penumpang', function (): void {
++    $this->get(route('buyer.travel.index', [
++        'tanggal' => today()->addDays(5)->toDateString(),
++        'tanggal_pulang' => today()->addDays(2)->toDateString(),
++        'jumlah_penumpang' => 0,
++    ]))
++        ->assertRedirect()
++        ->assertSessionHasErrors(['tanggal_pulang', 'jumlah_penumpang']);
++});
