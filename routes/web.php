@@ -13,6 +13,7 @@ use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\TestimoniController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FaqController;
+use App\Http\Controllers\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -167,6 +168,32 @@ Route::get('/seller/dashboard', [
 
 /*
 |--------------------------------------------------------------------------
+| Buyer - Melihat Notifikasi Buyer
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:buyer')->group(function (): void {
+    Route::get('/buyer/notifications', [
+        NotificationController::class,
+        'buyerIndex',
+    ])->name('buyer.notifications');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Seller - Melihat Notifikasi Seller
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:seller')->group(function (): void {
+    Route::get('/seller/notifications', [
+        NotificationController::class,
+        'sellerIndex',
+    ])->name('seller.notifications');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Buyer - Melihat Testimoni & Memberikan Testimoni (Rafi)
 |--------------------------------------------------------------------------
 */
@@ -231,6 +258,8 @@ Route::redirect('/preview/buyer/reviews/write', '/testimoni/tulis');
 Route::redirect('/preview/buyer/terms/index', '/syarat-ketentuan');
 Route::redirect('/preview/seller/reviews/index', '/seller/testimoni');
 Route::redirect('/preview/seller/reviews/detail', '/seller/testimoni');
+Route::redirect('/preview/buyer/notifications/index', '/buyer/notifications');
+Route::redirect('/preview/seller/notifications/index', '/seller/notifications');
 
 /*
 |--------------------------------------------------------------------------

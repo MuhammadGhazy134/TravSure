@@ -6,6 +6,15 @@ use App\Models\Faq;
 use App\Models\PusatBantuan;
 use Illuminate\Http\Request;
 
+/**
+ * FaqController.
+ *
+ * Mengimplementasikan use case:
+ * - Mengakses Pusat Bantuan (lihat Gambar 31-32 CDR)
+ * - Menghubungi Customer Service (lihat Gambar 34-35 CDR)
+ *
+ * Dikerjakan oleh: Raffly Faizal Altariq - 5026241158
+ */
 class FaqController extends Controller
 {
     public function index(Request $request)
