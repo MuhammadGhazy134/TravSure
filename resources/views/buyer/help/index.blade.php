@@ -1,4 +1,3 @@
-
 @extends('layouts.placeholder')
 
 @section('page-title', 'Pusat Bantuan')
@@ -7,11 +6,29 @@
 
 @section('content')
 
+{{--
+    $pusatBantuan dikirim dari FaqController@help (PusatBantuan::all()).
+    Di sini kita cari baris yang jenis_saluran-nya cocok dengan WhatsApp/Email/Telepon,
+    lalu ambil detail_kontak-nya. Dicocokkan pakai str_contains (tidak case sensitive)
+    supaya tetap jalan walau penulisan di database agak beda (misal "Whatsapp" vs "WhatsApp").
+    Kalau datanya belum ada di database, dikasih nilai default biar halaman tidak error.
+--}}
 @php
-    $whatsappNumber = '628212345678';
-    $emailAddress = 'raplekpaizal@gmail.com';
-    $phoneNumber = '08212345678';
-    $operatingHours = 'Setiap hari · 08.00–22.00 WIB';
+    $pusatBantuan = $pusatBantuan ?? collect();
+
+    $cariKontak = fn (string $kata) => $pusatBantuan
+        ->first(fn ($item) => str_contains(strtolower($item->jenis_saluran), $kata));
+
+    $kontakWhatsapp = $cariKontak('whatsapp');
+    $kontakEmail = $cariKontak('email');
+    $kontakTelepon = $cariKontak('telepon');
+
+    $whatsappNumber = $kontakWhatsapp->detail_kontak ?? '628212345678';
+    $emailAddress = $kontakEmail->detail_kontak ?? 'raplekpaizal@gmail.com';
+    $phoneNumber = $kontakTelepon->detail_kontak ?? '08212345678';
+    $operatingHours = $kontakWhatsapp->jam_operasional
+        ?? $pusatBantuan->first()->jam_operasional
+        ?? 'Setiap hari · 08.00–22.00 WIB';
 @endphp
 
 <style>
@@ -48,6 +65,8 @@
     <p>Pilih saluran bantuan untuk menyelesaikan kendala perjalanan Anda.</p>
 </div>
 
+{{-- Sesuai Robustness Diagram "Menghubungi Customer Service" (Gambar 34):
+     klik saluran WhatsApp -> ambil detail kontak dari DB -> buka aplikasi eksternal --}}
 <section class="section">
     <div class="section-label">
         <h2>Cara Menghubungi Kami</h2>
@@ -85,6 +104,7 @@
     </section>
 </section>
 
+{{-- Saluran Email dan Telepon, sama-sama ambil detail_kontak dari tabel pusat_bantuan --}}
 <div class="support-contacts">
 
     <section class="card">
