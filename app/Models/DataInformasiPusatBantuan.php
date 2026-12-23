@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Faq extends Model
+class DataInformasiPusatBantuan extends Model
 {
     protected $table = 'faq';
 
@@ -20,10 +20,10 @@ class Faq extends Model
         'langkah_langkah',
     ];
 
-    public function pusatBantuan()
+    public function informasiKontakCustomerService()
     {
         return $this->belongsTo(
-            PusatBantuan::class,
+            InformasiKontakCustomerService::class,
             'id_pusat_bantuan',
             'id_pusat_bantuan'
         );

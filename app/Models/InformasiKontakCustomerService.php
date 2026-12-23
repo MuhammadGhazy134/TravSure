@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PusatBantuan extends Model
+class InformasiKontakCustomerService extends Model
 {
     protected $table = 'pusat_bantuan';
 
@@ -18,10 +18,10 @@ class PusatBantuan extends Model
         'jam_operasional',
     ];
 
-    public function faqs()
+    public function dataInformasiPusatBantuan()
     {
         return $this->hasMany(
-            Faq::class,
+            DataInformasiPusatBantuan::class,
             'id_pusat_bantuan',
             'id_pusat_bantuan'
         );
