@@ -34,21 +34,21 @@
         <h2>Panduan Populer</h2>
     </div>
 
-    <a class="list-item" href="{{ url('/preview/buyer/faq/booking') }}">
+    <a class="list-item" href="{{ route('buyer.faq.pemesanan') }}">
         <span>
             <strong>Cara Pemesanan Travel</strong>
             <p>Panduan melakukan pemesanan perjalanan</p>
         </span>
     </a>
 
-    <a class="list-item" href="{{ url('/preview/buyer/faq/reschedule') }}">
+    <a class="list-item" href="{{ route('buyer.faq.reschedule') }}">
         <span>
             <strong>Cara Reschedule Jadwal</strong>
             <p>Pelajari cara mengubah jadwal perjalanan</p>
         </span>
     </a>
 
-    <a class="list-item" href="{{ url('/preview/buyer/help/index') }}">
+    <a class="list-item" href="{{ route('buyer.faq.pembayaran') }}">
         <span>
             <strong>Metode Pembayaran</strong>
             <p>Informasi mengenai pembayaran perjalanan</p>
@@ -87,8 +87,32 @@
     @endforelse
 </section>
 
-<a class="btn primary block"
-   href="{{ url('/preview/buyer/help/index') }}">
-    Hubungi Customer Service
-</a>
+{{--
+    Kartu Hubungi Customer Service: sesuai Robustness Diagram "Menghubungi
+    Customer Service" (Gambar 34) dan prototype Figma, 3 tombol ini ada di
+    halaman Pusat Bantuan ini (bukan halaman terpisah lagi).
+    Tiap tombol diarahkan ke ProsesPilihanSaluranKontak, yang ambil
+    detail_kontak dari database lalu redirect ke wa.me/mailto/tel.
+--}}
+<section class="section">
+    <div class="section-label">
+        <h2>Hubungi Customer Service</h2>
+    </div>
+
+    <div class="card">
+        @if ($pusatBantuan)
+            <p>{{ $pusatBantuan->jam_operasional }}</p>
+        @endif
+
+        <a class="btn primary block" href="{{ route('buyer.help.whatsapp') }}">
+            Chat via WhatsApp
+        </a>
+        <a class="btn outline block" href="{{ route('buyer.help.email') }}">
+            Kirim Email
+        </a>
+        <a class="btn outline block" href="{{ route('buyer.help.telepon') }}">
+            Telepon Customer Service
+        </a>
+    </div>
+</section>
 @endsection
