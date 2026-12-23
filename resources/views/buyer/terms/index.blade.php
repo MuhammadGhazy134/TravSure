@@ -5,16 +5,23 @@
 @section('content')
 <div class="section-heading">
     <h1>Syarat & Ketentuan</h1>
-    <p>Harap baca dan pahami ketentuan layanan Travsure sebelum menggunakan layanan kami.</p>
+    <p>Terakhir diperbarui: {{ $terakhirDiperbarui }}</p>
+    <p style="margin-top:8px;color:var(--ink)">Silakan baca syarat dan ketentuan layanan Travsure dengan seksama sebelum menggunakan platform kami.</p>
 </div>
 
 @foreach ($dataSyaratKetentuan as $item)
     <section class="card">
         <div class="terms-head">
-            <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
-            <h3>{{ $loop->iteration }}. {{ $item['judul'] }}</h3>
+            <span class="item-icon" @style(['background: ' . $item['latar']])>
+                <svg class="icon" aria-hidden="true" @style(['color: ' . $item['warna']])><use href="#{{ $item['ikon'] }}"></use></svg>
+            </span>
+            <h3 @style(['margin: 0', 'color: ' . $item['warna']])>{{ $item['judul'] }}</h3>
         </div>
-        <p>{{ $item['isi'] }}</p>
+        <ul style="margin:12px 0 0;padding-left:18px;font-size:13px">
+            @foreach ($item['poin'] as $poin)
+                <li style="margin-bottom:8px">{{ $poin }}</li>
+            @endforeach
+        </ul>
     </section>
 @endforeach
 
