@@ -11,6 +11,8 @@ use Illuminate\View\View;
  * Mengikuti Robustness Diagram "Melihat Syarat dan Ketentuan" v1.0:
  * Profil Buyer -> klik Syarat dan Ketentuan
  * -> Menampilkan halaman syarat dan ketentuan (+ Data syarat dan ketentuan).
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class SyaratKetentuanController extends Controller
 {

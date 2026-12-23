@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Model "DataTestimoniPelanggan" sesuai Class Diagram TravSure v1.0.
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class DataTestimoniPelanggan extends Model
 {

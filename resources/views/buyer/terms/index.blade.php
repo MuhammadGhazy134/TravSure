@@ -1,3 +1,4 @@
+{{-- Dikerjakan oleh: Muhammad Rafi Aryandono --}}
 @extends('layouts.placeholder')
 @section('page-title', 'Syarat & Ketentuan')
 @section('user-role', 'buyer')

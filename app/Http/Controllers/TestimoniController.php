@@ -20,6 +20,8 @@ use Illuminate\View\View;
  * + simpanTestimoni(teksTestimoni : string)
  * + getAllTestimoni()
  * + getDetailTestimoni(id : int)
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class TestimoniController extends Controller
 {
