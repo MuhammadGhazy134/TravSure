@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Model "DataTestimoni" sesuai Class Diagram TravSure v1.0.
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class DataTestimoni extends Model
 {

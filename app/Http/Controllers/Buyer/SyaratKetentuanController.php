@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
@@ -10,40 +11,63 @@ use Illuminate\View\View;
  * Mengikuti Robustness Diagram "Melihat Syarat dan Ketentuan" v1.0:
  * Profil Buyer -> klik Syarat dan Ketentuan
  * -> Menampilkan halaman syarat dan ketentuan (+ Data syarat dan ketentuan).
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class SyaratKetentuanController extends Controller
 {
     /**
-     * Data syarat dan ketentuan.
+     * Ubah tanggal ini setiap kali isi ketentuan diperbarui.
+     */
+    private const TERAKHIR_DIPERBARUI = '2026-12-23';
+
+    /**
+     * Data syarat dan ketentuan (sesuai prototype Figma).
      */
     private const DATA_SYARAT_KETENTUAN = [
         [
-            'judul' => 'Penggunaan Layanan',
-            'isi' => 'Pengguna wajib memberikan informasi yang benar dan menggunakan layanan sesuai ketentuan yang berlaku.',
+            'judul' => 'Pemesanan',
+            'ikon' => 'i-ticket',
+            'warna' => '#002065',
+            'latar' => '#e9efff',
+            'poin' => [
+                'Pemesanan harus dilakukan minimal 24 jam sebelum waktu keberangkatan untuk rute intercity.',
+                'Data penumpang dan inventaris barang harus diisi dengan lengkap dan akurat sesuai kartu identitas.',
+                'Konfirmasi pesanan akan dikirimkan melalui email dan notifikasi aplikasi setelah pembayaran divalidasi.',
+            ],
         ],
         [
-            'judul' => 'Pemesanan dan Pembayaran',
-            'isi' => 'Pemesanan dianggap diproses setelah pengisian data dan konfirmasi pembayaran sesuai metode yang tersedia.',
+            'judul' => 'Pembatalan',
+            'ikon' => 'i-alert-circle',
+            'warna' => '#b3261e',
+            'latar' => '#ffe8e8',
+            'poin' => [
+                'Pembatalan > 24 jam sebelum keberangkatan akan mendapatkan pengembalian dana 100% (potongan biaya admin).',
+                'Pembatalan 12-24 jam sebelum keberangkatan dikenakan biaya penalti sebesar 50%.',
+                'Pembatalan < 12 jam sebelum keberangkatan dianggap hangus dan tidak ada pengembalian dana.',
+            ],
         ],
         [
-            'judul' => 'Pembatalan dan Reschedule',
-            'isi' => 'Permintaan perubahan jadwal mengikuti ketersediaan kursi dan kebijakan operator travel.',
+            'judul' => 'Reschedule',
+            'ikon' => 'i-calendar',
+            'warna' => '#1c59c0',
+            'latar' => '#e3edff',
+            'poin' => [
+                'Perubahan jadwal hanya diizinkan satu kali per nomor pesanan.',
+                'Permintaan reschedule harus diajukan maksimal 12 jam sebelum jadwal keberangkatan awal.',
+                'Jika harga tiket pada jadwal baru lebih tinggi, pengguna wajib membayar selisih harga tersebut.',
+            ],
         ],
         [
-            'judul' => 'Privasi dan Keamanan',
-            'isi' => 'Informasi pribadi pengguna dikelola untuk mendukung layanan perjalanan dan komunikasi terkait pesanan.',
-        ],
-        [
-            'judul' => 'Ketentuan Perjalanan',
-            'isi' => 'Penumpang wajib hadir sesuai waktu keberangkatan dan mematuhi aturan keselamatan operator travel.',
-        ],
-        [
-            'judul' => 'Testimoni dan Ulasan',
-            'isi' => 'Testimoni hanya dapat diberikan untuk perjalanan yang sudah selesai, satu kali untuk setiap pemesanan.',
-        ],
-        [
-            'judul' => 'Penanganan Keluhan',
-            'isi' => 'Keluhan dapat disampaikan melalui pusat bantuan atau customer service.',
+            'judul' => 'Pengiriman Paket',
+            'ikon' => 'i-briefcase',
+            'warna' => '#7a2e0b',
+            'latar' => '#ffe3d6',
+            'poin' => [
+                'Dilarang mengirimkan barang berbahaya (flammable), barang terlarang (narkotika), atau hewan hidup.',
+                'Barang pecah belah wajib menggunakan packing kayu dan asuransi tambahan.',
+                'Travsure tidak bertanggung jawab atas kerusakan barang yang disebabkan oleh packing yang tidak standar.',
+            ],
         ],
     ];
 
@@ -58,6 +82,9 @@ class SyaratKetentuanController extends Controller
         // Menampilkan halaman syarat dan ketentuan.
         return view('buyer.terms.index', [
             'dataSyaratKetentuan' => $dataSyaratKetentuan,
+            'terakhirDiperbarui' => Carbon::parse(self::TERAKHIR_DIPERBARUI)
+                ->locale('id')
+                ->translatedFormat('d F Y'),
         ]);
     }
 }

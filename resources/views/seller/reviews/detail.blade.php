@@ -1,11 +1,13 @@
+{{-- Dikerjakan oleh: Muhammad Rafi Aryandono --}}
 @extends('layouts.placeholder')
 @section('page-title', 'Detail Testimoni')
 @section('user-role', 'seller')
 @section('active-nav', 'ulasan')
 @section('content')
+<a class="muted" style="display:inline-block;margin-bottom:12px;font-size:12px;font-weight:700" href="{{ route('seller.testimoni.index') }}">← Kembali ke Testimoni</a>
+
 <div class="section-heading">
     <h1>Detail Testimoni</h1>
-    <p>Baca dan tanggapi ulasan pelanggan.</p>
 </div>
 
 @if (session('success'))
@@ -18,26 +20,31 @@
     </div>
 @endif
 
-{{-- Data Testimoni + Data Testimoni Pelanggan --}}
-<section class="card review-card">
-    <div class="flex-between">
-        <div class="driver-card">
-            <div class="avatar small">{{ $dataTestimoni->inisial() }}</div>
-            <div>
-                <b>{{ $dataTestimoniPelanggan?->nama_pelanggan ?? 'Pelanggan' }}</b>
-                <small>{{ $dataTestimoniPelanggan?->rute_perjalanan }}</small>
-            </div>
-        </div>
-        <b class="stars">{{ $dataTestimoni->bintang() }}</b>
+{{-- Data Testimoni Pelanggan --}}
+<section class="card" style="text-align:center">
+    <div class="avatar xl" style="margin:4px auto 10px">{{ $dataTestimoni->inisial() }}</div>
+    <h3 style="margin:0">{{ $dataTestimoniPelanggan?->nama_pelanggan ?? 'Pelanggan' }}</h3>
+    <small class="muted">Verified Traveler</small>
+    <div style="margin-top:8px">
+        <x-bintang :nilai="$dataTestimoni->rating" style="font-size:18px" />
+        <b style="margin-left:6px;color:var(--navy)">{{ number_format($dataTestimoni->rating, 1) }}</b>
     </div>
-    <p>{{ $dataTestimoni->teks_testimoni ?? 'Pelanggan tidak menulis ulasan.' }}</p>
+    <div style="margin-top:14px;padding-top:6px;border-top:1px solid var(--border);font-size:12px">
+        <div class="flex-between" style="padding:6px 0"><span class="muted">Kode Booking</span><b>{{ $dataTestimoni->pemesanan?->kode_booking ?? '-' }}</b></div>
+        <div class="flex-between" style="padding:6px 0"><span class="muted">Tanggal</span><b>{{ $dataTestimoniPelanggan?->tanggal_perjalanan?->locale('id')->translatedFormat('d F Y') ?? '-' }}</b></div>
+        <div class="flex-between" style="padding:6px 0"><span class="muted">Rute</span><b>{{ $dataTestimoniPelanggan?->rute_perjalanan ?? '-' }}</b></div>
+    </div>
+</section>
+
+{{-- Data Testimoni --}}
+<section class="card">
+    <h3>Isi Testimoni</h3>
+    <p style="background:#f4f3fb;border-radius:12px;padding:14px">{{ $dataTestimoni->teks_testimoni ? '“' . $dataTestimoni->teks_testimoni . '”' : 'Pelanggan tidak menulis ulasan.' }}</p>
+    <small class="muted">Diulas {{ $dataTestimoni->tanggal_testimoni?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}</small>
     @if ($dataTestimoni->foto_perjalanan)
-        <img src="{{ asset('storage/' . $dataTestimoni->foto_perjalanan) }}" alt="Foto perjalanan" @style(['width: 100%', 'border-radius: 12px', 'margin: 6px 0'])>
+        <h3 style="margin-top:14px">Foto Perjalanan</h3>
+        <img src="{{ asset('storage/' . $dataTestimoni->foto_perjalanan) }}" alt="Foto perjalanan" style="width:100%;border-radius:12px">
     @endif
-    <small class="muted">
-        Perjalanan {{ $dataTestimoniPelanggan?->tanggal_perjalanan?->translatedFormat('d M Y') ?? '-' }}
-        · Diulas {{ $dataTestimoni->tanggal_testimoni?->translatedFormat('d M Y') }}
-    </small>
 </section>
 
 {{-- Data Driver --}}
@@ -47,7 +54,7 @@
         <div class="driver-card">
             <div class="avatar small"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></div>
             <div>
-                <b>{{ $dataDriver->nama_driver }}</b>
+                <b style="display:block">{{ $dataDriver->nama_driver }}</b>
                 <small>{{ $dataDriver->kode_driver }} · {{ $dataDriver->nomor_telepon ?? '-' }}</small>
             </div>
         </div>
@@ -61,7 +68,7 @@
         <h3>Riwayat Tanggapan</h3>
         @foreach ($dataTestimoni->dataFeedback as $fb)
             <p>{{ $fb->isi_feedback }}</p>
-            <small class="muted">{{ $fb->waktu_feedback?->translatedFormat('d M Y H:i') }}</small>
+            <small class="muted">{{ $fb->waktu_feedback?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y H:i') }} WIB</small>
             @unless ($loop->last)<hr>@endunless
         @endforeach
     </section>
@@ -69,19 +76,17 @@
 
 {{-- 4. Mengisi kolom feedback -> 4.1 Klik Draft / 5.1 Klik Kirim Tanggapan --}}
 <section class="card">
-    <h3>Tanggapan Seller</h3>
+    <h3>Balas Testimoni</h3>
     <form method="POST" action="{{ route('seller.testimoni.feedback', $dataTestimoni->id_testimoni) }}">
         @csrf
         <label class="field">
-            <span>Tulis Tanggapan</span>
-            <textarea name="feedback" rows="4" maxlength="1000" required placeholder="Terima kasih telah menggunakan layanan kami.">{{ old('feedback', $draftFeedback) }}</textarea>
+            <span>Tanggapan</span>
+            <textarea name="feedback" rows="4" maxlength="1000" required placeholder="Tulis tanggapan resmi Anda di sini...">{{ old('feedback', $draftFeedback) }}</textarea>
         </label>
         <div class="button-row">
-            <button type="submit" class="btn outline" formaction="{{ route('seller.testimoni.draft', $dataTestimoni->id_testimoni) }}">Simpan Draft</button>
-            <button type="submit" class="btn primary">Kirim Tanggapan</button>
+            <button type="submit" class="btn outline" formaction="{{ route('seller.testimoni.draft', $dataTestimoni->id_testimoni) }}">Draft</button>
+            <button type="submit" class="btn" style="flex:1;background:#4f6200;color:#fff">Kirim Tanggapan</button>
         </div>
     </form>
 </section>
-
-<a class="btn outline block" href="{{ route('seller.testimoni.index') }}">Kembali ke Testimoni</a>
 @endsection

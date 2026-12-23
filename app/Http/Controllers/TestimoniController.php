@@ -20,6 +20,8 @@ use Illuminate\View\View;
  * + simpanTestimoni(teksTestimoni : string)
  * + getAllTestimoni()
  * + getDetailTestimoni(id : int)
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class TestimoniController extends Controller
 {
@@ -145,7 +147,7 @@ class TestimoniController extends Controller
      * 2. Klik More Testimoni -> 2.1 navigate('/seller/testimoni')
      * -> 2.1.1 getAllTestimoni()
      */
-    public function getAllTestimoni(): View|RedirectResponse
+        public function getAllTestimoni(): View|RedirectResponse
     {
         // Memeriksa autentikasi Seller.
         if (! Auth::guard('seller')->check()) {
@@ -162,11 +164,32 @@ class TestimoniController extends Controller
             ? round($daftarTestimoni->avg('rating'), 1)
             : 0;
 
+        // Filter daftar: semua, positif, perlu perhatian, atau belum dibalas.
+        $daftarFilter = [
+            'semua' => 'Semua',
+            'positif' => 'Positif',
+            'perhatian' => 'Perlu Perhatian',
+            'belum-dibalas' => 'Belum Dibalas',
+        ];
+
+        $hasilFilter = [
+            'semua' => $daftarTestimoni,
+            'positif' => $daftarTestimoni->where('rating', '>=', 4),
+            'perhatian' => $daftarTestimoni->where('rating', '<=', 3),
+            'belum-dibalas' => $daftarTestimoni->filter(fn ($item) => $item->dataFeedback->isEmpty()),
+        ];
+
+        $filter = request()->query('filter');
+        $filter = is_string($filter) && isset($daftarFilter[$filter]) ? $filter : 'semua';
+
         // 2.1.1.2.1 tampilkanSeluruhTestimoni
         // 2.1.1.2.1.1 Daftar testimoni ditampilkan.
         return view('seller.reviews.index', [
-            'daftarTestimoni' => $daftarTestimoni,
+            'daftarTestimoni' => $hasilFilter[$filter],
             'rataRata' => $rataRata,
+            'daftarFilter' => $daftarFilter,
+            'jumlahFilter' => array_map(fn ($daftar) => $daftar->count(), $hasilFilter),
+            'filter' => $filter,
         ]);
     }
 

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
  * FeedbackController sesuai Class Diagram TravSure v1.0:
  * + saveDraft(id : int, feedback : string)
  * + submitFeedback(id : int, feedback : string)
+ *
+ * @author Muhammad Rafi Aryandono
  */
 class FeedbackController extends Controller
 {
