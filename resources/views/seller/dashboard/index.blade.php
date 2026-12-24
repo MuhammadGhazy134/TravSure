@@ -136,7 +136,7 @@
         {{-- Pengelolaan Pesanan --}}
         <a
             class="service-tile"
-            href="{{ url('/preview/seller/orders/index') }}"
+            href="{{ route('seller.orders.index') }}"
         >
 
             <svg class="icon" aria-hidden="true">
@@ -226,7 +226,7 @@
 
         <a
             class="list-item"
-            href="{{ url('/preview/seller/orders/index') }}"
+            href="{{ route('seller.orders.show', $pesanan->id_pemesanan) }}"
         >
 
             <span class="item-icon">
