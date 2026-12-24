@@ -56,6 +56,11 @@ class PemesananTravel extends Model
         return $this->belongsTo(JadwalTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    public function perjalanan(): BelongsTo
+    {
+        return $this->belongsTo(Perjalanan::class, 'id_perjalanan', 'id_perjalanan');
+    }
+
     public function kursi(): BelongsTo
     {
         return $this->belongsTo(Kursi::class, 'id_kursi', 'id_kursi');

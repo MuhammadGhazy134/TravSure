@@ -1,7 +1,114 @@
 @extends('layouts.placeholder')
+
 @section('page-title', 'Tracking Perjalanan')
 @section('user-role', 'buyer')
 @section('active-nav', 'pesanan')
+
 @section('content')
-<div class="section-heading "><h1>Tracking Perjalanan</h1><p>Pantau perjalanan dan driver yang bertugas.</p></div><div class="tracking-map"><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-road road-three"></div><span class="map-city c-one">Surabaya</span><span class="map-city c-two">Malang</span><div class="map-route"><span><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg></span><span><svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg></span><span><svg class="icon " aria-hidden="true"><use href="#i-flag"></use></svg></span></div></div><section class="card "><div class="flex-between"><span class="pill success">Driver menuju lokasi</span><small>TRV-88291</small></div><div class="driver-card"><div class="avatar">AB</div><div><h3>Andi Budi</h3><p>Driver · Toyota Hiace</p><small>Estimasi tiba 5 menit</small></div><svg class="icon " aria-hidden="true"><use href="#i-phone"></use></svg></div><div class="button-row"><button class="btn outline small" data-toast="Nomor driver belum dikonfigurasi pada demo.">Hubungi Driver</button><a class="btn primary small" href="{{ url('/preview/buyer/booking/my-bookings') }}" >Detail Tiket</a></div></section><section class="section"><div class="section-label"><h2>Status Perjalanan</h2></div><div class="steps"><div class="step"><div class="step-num">1</div><div><b>Pesanan Diterima</b><p>Booking berhasil dikonfirmasi.</p></div></div><div class="step"><div class="step-num">2</div><div><b>Driver Ditugaskan</b><p>Operator travel telah menugaskan driver.</p></div></div><div class="step"><div class="step-num">3</div><div><b>Driver Menuju Lokasi</b><p>Driver dalam perjalanan ke titik jemput.</p></div></div><div class="step"><div class="step-num">4</div><div><b>Dalam Perjalanan</b><p>Status diperbarui saat perjalanan dimulai.</p></div></div></div></section><div class="notice info"><svg class="icon " aria-hidden="true"><use href="#i-info"></use></svg><span>Peta dan status saat ini adalah visualisasi demo, bukan pelacakan lokasi real-time.</span></div>
+    @php
+        $formatTanggal = fn ($tanggal) => \Illuminate\Support\Carbon::parse($tanggal)
+            ->locale('id')
+            ->translatedFormat('d F Y');
+    @endphp
+
+    <div class="section-heading">
+        <h1>Tracking Perjalanan</h1>
+        <p>Pilih perjalanan aktif untuk memantau status dan menghubungi driver.</p>
+    </div>
+
+    @forelse ($daftarPerjalanan as $pemesanan)
+        @php
+            $penugasan = $pemesanan->penugasanDriver;
+            $driver = $penugasan?->driver;
+            $armada = $penugasan?->armada ?? $pemesanan->jadwal?->armada;
+        @endphp
+
+        <section class="card">
+            <div class="flex-between">
+                <x-status-pemesanan :status="$pemesanan->status_pemesanan" />
+                <small>{{ $pemesanan->kode_booking }}</small>
+            </div>
+
+            <div class="route-box">
+                <div class="route-line">
+                    <div>
+                        <strong>{{ $pemesanan->jadwal->kota_asal }}</strong>
+                        <small>Kota Asal</small>
+                    </div>
+                    <div class="route-middle">
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </div>
+                    <div class="text-right">
+                        <strong>{{ $pemesanan->jadwal->kota_tujuan }}</strong>
+                        <small>Tujuan</small>
+                    </div>
+                </div>
+
+                <div class="route-meta">
+                    <span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                        {{ $formatTanggal($pemesanan->jadwal->tanggal_berangkat) }}
+                    </span>
+                    <span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                        {{ substr($pemesanan->jadwal->jam_berangkat, 0, 5) }}
+                    </span>
+                    <span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                        Kursi {{ $pemesanan->kursi->nomor_kursi }}
+                    </span>
+                </div>
+
+                <div class="route-bottom">
+                    <span>{{ $pemesanan->penumpang->nama_penumpang }}</span>
+                    <strong>{{ $armada?->nama_kendaraan ?? 'Armada Travel' }}</strong>
+                </div>
+            </div>
+
+            @if ($driver)
+                <div class="driver-card">
+                    <div class="avatar">
+                        {{ mb_strtoupper(mb_substr($driver->nama_driver, 0, 1)) }}
+                    </div>
+                    <div>
+                        <h3>{{ $driver->nama_driver }}</h3>
+                        <p>
+                            @if ($driver->rating !== null)
+                                &#9733; {{ number_format((float) $driver->rating, 1, ',', '.') }}
+                                &middot;
+                            @endif
+                            Driver
+                            @if ($armada?->plat_nomor)
+                                &middot; {{ $armada->plat_nomor }}
+                            @endif
+                        </p>
+                    </div>
+                    <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                </div>
+            @else
+                <p class="muted">Driver belum ditugaskan untuk perjalanan ini.</p>
+            @endif
+
+            <a href="{{ route('buyer.tracking.show', $pemesanan) }}" class="btn primary block">
+                Pantau Driver
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+        </section>
+    @empty
+        <section class="card">
+            <h3>Belum ada perjalanan aktif</h3>
+            <p class="muted">Perjalanan yang sedang berjalan akan muncul di sini.</p>
+            <a href="{{ route('buyer.bookings.index') }}" class="btn outline block">
+                Kembali ke Pesanan Saya
+            </a>
+            <a href="{{ route('buyer.travel.index') }}" class="btn primary block">
+                Cari Travel
+            </a>
+        </section>
+    @endforelse
+
+    <div class="notice info">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span>Status perjalanan mengikuti pembaruan dari operator travel.</span>
+    </div>
 @endsection

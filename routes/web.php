@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\BuyerRegistrationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Buyer\BookingController;
 use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
+use App\Http\Controllers\Buyer\DriverTrackingController;
 use App\Http\Controllers\Buyer\MyBookingController;
 use App\Http\Controllers\Buyer\PaymentController;
 use App\Http\Controllers\Buyer\SyaratKetentuanController;
@@ -141,6 +142,32 @@ Route::middleware('auth:buyer')
 
         Route::get('/bookings', [MyBookingController::class, 'index'])
             ->name('bookings.index');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Melacak Perjalanan & Menghubungi Driver
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:buyer')
+    ->prefix('buyer')
+    ->name('buyer.')
+    ->group(function (): void {
+        Route::get('/tracking', [
+            DriverTrackingController::class,
+            'tampilkanDaftarPerjalanan',
+        ])->name('tracking.index');
+
+        Route::get('/tracking/{pemesanan}', [
+            DriverTrackingController::class,
+            'tampilkanHalamanPantauDriver',
+        ])->whereNumber('pemesanan')->name('tracking.show');
+
+        Route::post('/tracking/{pemesanan}/hubungi', [
+            DriverTrackingController::class,
+            'prosesMenghubungiDriver',
+        ])->whereNumber('pemesanan')->name('tracking.hubungi');
     });
 
 /*
@@ -327,6 +354,9 @@ Route::redirect('/preview/buyer/faq/booking', '/buyer/faq/pemesanan');
 Route::redirect('/preview/buyer/faq/reschedule', '/buyer/faq/reschedule');
 Route::redirect('/preview/buyer/notifications/index', '/buyer/notifications');
 Route::redirect('/preview/seller/notifications/index', '/seller/notifications');
+
+// Link preview lama tracking diarahkan ke halaman tracking dinamis.
+Route::redirect('/preview/buyer/tracking/index', '/buyer/tracking');
 
 /*
 |--------------------------------------------------------------------------
