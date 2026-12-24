@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\BuyerRegistrationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Buyer\BookingController;
 use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
+use App\Http\Controllers\Buyer\DriverTrackingController;
 use App\Http\Controllers\Buyer\MyBookingController;
 use App\Http\Controllers\Buyer\PaymentController;
 use App\Http\Controllers\Buyer\RescheduleController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\ProsesPermintaanPembukaanCaraPemesanan;
 use App\Http\Controllers\ProsesPermintaanPembukaanCaraReschedule;
 use App\Http\Controllers\ProsesPermintaanPembukaanTampilanPusatBantuan;
 use App\Http\Controllers\ProsesPilihanSaluranKontak;
+use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\TestimoniController;
 use Illuminate\Support\Facades\Route;
@@ -145,7 +147,7 @@ Route::middleware('auth:buyer')
 
 /*
 |--------------------------------------------------------------------------
-| Buyer - Melakukan Reschedule
+| Buyer - Reschedule, Melacak Perjalanan & Menghubungi Driver
 |--------------------------------------------------------------------------
 */
 
@@ -187,6 +189,21 @@ Route::middleware('auth:buyer')
             RescheduleController::class,
             'tampilkanRescheduleDitolak',
         ])->name('reschedule.rejected');
+
+        Route::get('/tracking', [
+            DriverTrackingController::class,
+            'tampilkanDaftarPerjalanan',
+        ])->name('tracking.index');
+
+        Route::get('/tracking/{pemesanan}', [
+            DriverTrackingController::class,
+            'tampilkanHalamanPantauDriver',
+        ])->whereNumber('pemesanan')->name('tracking.show');
+
+        Route::post('/tracking/{pemesanan}/hubungi', [
+            DriverTrackingController::class,
+            'prosesMenghubungiDriver',
+        ])->whereNumber('pemesanan')->name('tracking.hubungi');
     });
 
 /*
@@ -274,6 +291,31 @@ Route::get('/seller/dashboard', [
 
 /*
 |--------------------------------------------------------------------------
+| Seller - UC-16 Mengelola Pesanan
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:seller')
+    ->prefix('seller')
+    ->name('seller.')
+    ->group(function (): void {
+        Route::get('/orders', [
+            SellerOrderController::class,
+            'teruskanPermintaanDaftarPesanan',
+        ])->name('orders.index');
+
+        Route::get('/orders/{pemesanan}', [
+            SellerOrderController::class,
+            'teruskanPermintaanDetailPesanan',
+        ])->name('orders.show');
+    });
+
+// Link preview lama diarahkan ke halaman pesanan seller yang sudah dinamis.
+Route::redirect('/preview/seller/orders/index', '/seller/orders');
+Route::redirect('/preview/seller/orders/detail', '/seller/orders');
+
+/*
+|--------------------------------------------------------------------------
 | Buyer - Melihat Testimoni & Memberikan Testimoni (Rafi)
 |--------------------------------------------------------------------------
 */
@@ -358,6 +400,9 @@ Route::redirect('/preview/buyer/faq/booking', '/buyer/faq/pemesanan');
 Route::redirect('/preview/buyer/faq/reschedule', '/buyer/faq/reschedule');
 Route::redirect('/preview/buyer/notifications/index', '/buyer/notifications');
 Route::redirect('/preview/seller/notifications/index', '/seller/notifications');
+
+// Link preview lama tracking diarahkan ke halaman tracking dinamis.
+Route::redirect('/preview/buyer/tracking/index', '/buyer/tracking');
 
 /*
 |--------------------------------------------------------------------------

@@ -103,6 +103,16 @@
             </a>
         @endif
 
+        @if (in_array($status, [
+            \App\Models\PemesananTravel::STATUS_PENDING,
+            \App\Models\PemesananTravel::STATUS_DIKONFIRMASI,
+        ], true))
+            <a href="{{ route('buyer.tracking.show', $pemesanan) }}" class="btn primary">
+                <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+                Pantau Driver
+            </a>
+        @endif
+
         <a href="{{ route('buyer.bookings.index') }}" class="btn outline">Lihat Semua Pesanan</a>
         <a href="{{ url('/') }}" class="btn outline">Kembali ke Beranda</a>
     </div>

@@ -5,7 +5,12 @@ namespace App\Http\Controllers\Seller;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
+/**
+ * Nama     : Muhammad Rifqi Ahnaf Novanto
+ * NRP      : 5026241118
+ * Kelas    : PPPL A
+ * Use Case : UC-20 - Melihat Dashboard Seller
+ */
 class SellerDashboardController extends Controller
 {
     public function showSellerDashboard()

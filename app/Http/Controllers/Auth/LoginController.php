@@ -5,7 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
+/**
+ * Nama     : Muhammad Rifqi Ahnaf Novanto
+ * NRP      : 5026241118
+ * Kelas    : PPPL A
+ * Use Case : UC-02 - Melakukan Login
+ */
 class LoginController extends Controller
 {
     /**
