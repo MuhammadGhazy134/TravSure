@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class JadwalTravel extends Model
 {
     protected $table = 'jadwal_travel';
@@ -27,6 +28,7 @@ class JadwalTravel extends Model
         'harga_tiket',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     protected function casts(): array
     {
         return [
@@ -35,27 +37,32 @@ class JadwalTravel extends Model
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function armada(): BelongsTo
     {
         return $this->belongsTo(Armada::class, 'id_armada', 'id_armada');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function kursi(): HasMany
     {
         return $this->hasMany(Kursi::class, 'id_jadwal', 'id_jadwal');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function kursiTersedia(): HasMany
     {
         return $this->hasMany(Kursi::class, 'id_jadwal', 'id_jadwal')
             ->where('status_kursi', Kursi::STATUS_TERSEDIA);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanans(): HasMany
     {
         return $this->hasMany(PemesananTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Jadwal yang belum berangkat atau berangkat hari ini.
      */

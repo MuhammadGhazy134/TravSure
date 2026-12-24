@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 return new class extends Migration
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menambahkan harga tiket pada jadwal travel.
      *
@@ -21,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Reverse the migrations.
      */

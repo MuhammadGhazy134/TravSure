@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        ## Dikerjakan oleh Muhammad Ghazy (134)
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('seller', 'seller/*')
             ? route('seller.login')
             : route('buyer.login'));

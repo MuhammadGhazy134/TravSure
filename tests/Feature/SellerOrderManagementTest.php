@@ -5,6 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('penugasan_driver');
     Schema::dropIfExists('pembayaran');
@@ -109,6 +110,7 @@ beforeEach(function (): void {
     });
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function masukSebagaiSellerPesanan(int $sellerId, string $namaSeller = 'Seller'): void
 {
     $seller = new AkunSeller;
@@ -117,9 +119,11 @@ function masukSebagaiSellerPesanan(int $sellerId, string $namaSeller = 'Seller')
         'nama_seller' => $namaSeller,
     ]);
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     test()->actingAs($seller, 'seller');
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @param  array<string, mixed>  $overrides
  * @return array{penjual: int, armada: int, driver: int|null, jadwal: int, kursi: int, penumpang: int, pemesanan: int}
@@ -225,16 +229,19 @@ function buatPesananSeller(array $overrides = []): array
     ];
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('route kelola pesanan seller terdaftar', function (): void {
     expect(route('seller.orders.index'))->toContain('/seller/orders');
     expect(route('seller.orders.show', 1))->toContain('/seller/orders/1');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('guest diarahkan ke halaman login seller saat membuka kelola pesanan', function (): void {
     $this->get(route('seller.orders.index'))
         ->assertRedirect(route('seller.login'));
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('guest diarahkan ke halaman login seller saat membuka detail pesanan', function (): void {
     $pesanan = buatPesananSeller();
 
@@ -242,6 +249,7 @@ test('guest diarahkan ke halaman login seller saat membuka detail pesanan', func
         ->assertRedirect(route('seller.login'));
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('seller hanya melihat pesanan dari jadwal miliknya', function (): void {
     $pesananSendiri = buatPesananSeller([
         'kode_booking' => 'TRV-88291',
@@ -264,6 +272,7 @@ test('seller hanya melihat pesanan dari jadwal miliknya', function (): void {
         ->assertDontSeeText('Penumpang Seller Lain');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('seller dapat mencari pesanan berdasarkan kode booking', function (): void {
     $pesanan = buatPesananSeller([
         'kode_booking' => 'TRV-88291',
@@ -285,6 +294,7 @@ test('seller dapat mencari pesanan berdasarkan kode booking', function (): void 
         ->assertDontSeeText('TRV-88301');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('seller dapat mencari pesanan berdasarkan nama penumpang', function (): void {
     $pesanan = buatPesananSeller([
         'kode_booking' => 'TRV-88291',
@@ -306,6 +316,7 @@ test('seller dapat mencari pesanan berdasarkan nama penumpang', function (): voi
         ->assertDontSeeText('TRV-88291');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pencarian pesanan tanpa hasil menampilkan pesan kosong', function (): void {
     $pesanan = buatPesananSeller();
 
@@ -317,6 +328,7 @@ test('pencarian pesanan tanpa hasil menampilkan pesan kosong', function (): void
         ->assertSeeText('Tidak ada pesanan dengan kode booking atau nama penumpang tersebut.');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('filter aktif menampilkan pesanan pending dan dikonfirmasi', function (): void {
     $pending = buatPesananSeller([
         'kode_booking' => 'TRV-PENDING',
@@ -344,6 +356,7 @@ test('filter aktif menampilkan pesanan pending dan dikonfirmasi', function (): v
         ->assertDontSeeText('TRV-SELESAI');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('filter pending hanya menampilkan pesanan yang belum dibayar', function (): void {
     $pending = buatPesananSeller([
         'kode_booking' => 'TRV-PENDING',
@@ -364,6 +377,7 @@ test('filter pending hanya menampilkan pesanan yang belum dibayar', function ():
         ->assertDontSeeText('TRV-DIKONFIRMASI');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('seller dapat melihat detail pesanan lengkap dengan driver dan kendaraan', function (): void {
     $pesanan = buatPesananSeller([
         'kode_booking' => 'TRV-88291',
@@ -409,6 +423,7 @@ test('seller dapat melihat detail pesanan lengkap dengan driver dan kendaraan', 
         ->assertSeeText('L 1001 TS');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('detail pesanan tanpa penugasan menampilkan driver belum ditugaskan', function (): void {
     $pesanan = buatPesananSeller([
         'status_pemesanan' => 'pending',
@@ -422,6 +437,7 @@ test('detail pesanan tanpa penugasan menampilkan driver belum ditugaskan', funct
         ->assertSeeText('Tugaskan Driver');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('seller tidak dapat melihat detail pesanan milik seller lain', function (): void {
     $pesananSellerLain = buatPesananSeller([
         'kode_booking' => 'TRV-99001',

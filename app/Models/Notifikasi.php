@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Model Notifikasi.
  *
@@ -41,6 +42,7 @@ class Notifikasi extends Model
         return $this->belongsTo(AkunSeller::class, 'id_akun_seller', 'id_akun_seller');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanan(): BelongsTo
     {
         return $this->belongsTo(PemesananTravel::class, 'id_pemesanan', 'id_pemesanan');

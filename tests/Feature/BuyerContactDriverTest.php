@@ -7,6 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('trip_tracking');
     Schema::dropIfExists('penugasan_driver');
@@ -144,6 +145,7 @@ beforeEach(function (): void {
     });
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function pastikanAkunBuyerDriverTest(int $buyerId = 1): void
 {
     if (DB::table('akun_buyer')->where('id_akun_buyer', $buyerId)->exists()) {
@@ -160,6 +162,7 @@ function pastikanAkunBuyerDriverTest(int $buyerId = 1): void
     ]);
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function masukSebagaiBuyerDriverTest(int $buyerId = 1): void
 {
     pastikanAkunBuyerDriverTest($buyerId);
@@ -171,9 +174,11 @@ function masukSebagaiBuyerDriverTest(int $buyerId = 1): void
         'email' => 'buyer'.$buyerId.'@example.com',
     ]);
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     test()->actingAs($buyer, 'buyer');
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @return array{
  *     buyer_id: int,
@@ -307,12 +312,14 @@ function buatPesananDriverTest(array $overrides = []): array
     ];
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('route alur tracking dan menghubungi driver buyer terdaftar', function (): void {
     expect(route('buyer.tracking.index'))->toContain('/buyer/tracking');
     expect(route('buyer.tracking.show', 1))->toContain('/buyer/tracking/1');
     expect(route('buyer.tracking.hubungi', 1))->toContain('/buyer/tracking/1/hubungi');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('guest diarahkan ke halaman login buyer saat mengakses tracking dan menghubungi driver', function (): void {
     $pesanan = buatPesananDriverTest();
 
@@ -326,6 +333,7 @@ test('guest diarahkan ke halaman login buyer saat mengakses tracking dan menghub
         ->assertRedirect(route('buyer.login'));
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat melihat daftar perjalanan aktif miliknya', function (): void {
     $pesananAktif = buatPesananDriverTest(['kode_booking' => 'TRV-AKTIF-01']);
     buatPesananDriverTest([
@@ -353,6 +361,7 @@ test('buyer dapat melihat daftar perjalanan aktif miliknya', function (): void {
         ->assertDontSeeText('TRV-BUYER-LAIN');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat membuka Halaman Pantau Driver dengan informasi perjalanan dan opsi kontak', function (): void {
     $pesanan = buatPesananDriverTest();
 
@@ -390,6 +399,7 @@ test('buyer dapat membuka Halaman Pantau Driver dengan informasi perjalanan dan 
     expect($response->viewData('langkahPerjalanan'))->toHaveCount(7);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer tidak dapat mengakses atau menghubungi driver pada pesanan milik buyer lain', function (): void {
     $pesanan = buatPesananDriverTest(['buyer_id' => 1]);
 
@@ -407,6 +417,7 @@ test('buyer tidak dapat mengakses atau menghubungi driver pada pesanan milik buy
         ->assertDontSeeText('TRV-88291');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('Halaman Pantau Driver menampilkan pesan saat driver belum ditugaskan dan menolak aksi Hubungi', function (): void {
     $pesanan = buatPesananDriverTest(['with_driver' => false]);
 
@@ -432,6 +443,7 @@ test('Halaman Pantau Driver menampilkan pesan saat driver belum ditugaskan dan m
         ->assertSeeText('Aksi Hubungi gagal diproses karena driver belum ditugaskan');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('aksi klik tombol Hubungi diproses dan menampilkan status aksi Hubungi telah diproses', function (): void {
     $pesanan = buatPesananDriverTest();
 
@@ -456,6 +468,7 @@ test('aksi klik tombol Hubungi diproses dan menampilkan status aksi Hubungi tela
         ->assertSee('tel:081298765432', false);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('aksi Hubungi ditolak untuk pesanan yang sudah tidak aktif', function (): void {
     $pesanan = buatPesananDriverTest([
         'status_pemesanan' => PemesananTravel::STATUS_SELESAI,
@@ -479,6 +492,7 @@ test('aksi Hubungi ditolak untuk pesanan yang sudah tidak aktif', function (): v
         );
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('aksi Hubungi ditolak saat nomor telepon driver belum tersedia', function (): void {
     $pesanan = buatPesananDriverTest(['nomor_telepon_driver' => null]);
 
@@ -500,6 +514,7 @@ test('aksi Hubungi ditolak saat nomor telepon driver belum tersedia', function (
         );
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('halaman detail tiket pesanan aktif menampilkan tautan menuju Halaman Pantau Driver', function (): void {
     $pesananAktif = buatPesananDriverTest(['kode_booking' => 'TRV-AKTIF-02']);
     $pesananSelesai = buatPesananDriverTest([
@@ -519,6 +534,7 @@ test('halaman detail tiket pesanan aktif menampilkan tautan menuju Halaman Panta
         ->assertDontSee(route('buyer.tracking.show', $pesananSelesai['pemesanan_id']), false);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('halaman Pesanan Saya menampilkan tautan Pantau Driver untuk pesanan aktif', function (): void {
     $pesananAktif = buatPesananDriverTest(['kode_booking' => 'TRV-AKTIF-03']);
     $pesananSelesai = buatPesananDriverTest([
@@ -536,6 +552,7 @@ test('halaman Pesanan Saya menampilkan tautan Pantau Driver untuk pesanan aktif'
         ->assertDontSee(route('buyer.tracking.show', $pesananSelesai['pemesanan_id']), false);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('link preview lama tracking diarahkan ke halaman tracking dinamis', function (): void {
     $this->get('/preview/buyer/tracking/index')
         ->assertRedirect('/buyer/tracking');

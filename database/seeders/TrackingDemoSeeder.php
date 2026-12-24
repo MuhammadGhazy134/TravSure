@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Data contoh untuk demo use case "Menghubungi Driver" (Buyer).
  *
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TrackingDemoSeeder extends Seeder
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menyiapkan pesanan demo yang sudah dikonfirmasi, memiliki perjalanan,
      * driver yang ditugaskan, serta data kendaraan untuk Halaman Pantau Driver.
@@ -71,6 +73,7 @@ class TrackingDemoSeeder extends Seeder
         }
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat atau mengambil driver demo.
      */
@@ -100,6 +103,7 @@ class TrackingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat pesanan demo TRV-88291 jika belum ada dan mengembalikan ID-nya.
      */
@@ -156,6 +160,7 @@ class TrackingDemoSeeder extends Seeder
         });
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memastikan pesanan memiliki data perjalanan untuk status tracking.
      */
@@ -185,6 +190,7 @@ class TrackingDemoSeeder extends Seeder
         return $perjalananId;
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memastikan driver sudah ditugaskan pada pesanan demo.
      */
@@ -212,6 +218,7 @@ class TrackingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mencatat lokasi tracking terakhir untuk demo peta perjalanan.
      */

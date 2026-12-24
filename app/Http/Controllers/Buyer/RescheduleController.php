@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * UC Melakukan Reschedule (Buyer) sesuai Robustness & Sequence Diagram CDR:
  * Halaman Tiket -> Halaman Reschedule -> Proses Pencarian Availability Reschedule
@@ -27,6 +28,7 @@ class RescheduleController extends Controller
 
     public const BATAS_JAM_RESCHEDULE = 12;
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuka formulir reschedule untuk pesanan aktif milik buyer.
      */
@@ -54,6 +56,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menerima kriteria jadwal baru (tanggal, jam, alasan) lalu mencari
      * jadwal keberangkatan lain yang masih memiliki kursi tersedia.
@@ -98,6 +101,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan rincian biaya reschedule untuk jadwal baru yang dipilih.
      */
@@ -124,6 +128,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan halaman konfirmasi berisi perbandingan jadwal lama dan baru.
      */
@@ -150,6 +155,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memproses pengajuan reschedule: memeriksa ketentuan dan batas waktu,
      * lalu memperbarui jadwal pesanan jika memenuhi ketentuan atau mencatat
@@ -253,6 +259,7 @@ class RescheduleController extends Controller
         return redirect()->route('buyer.reschedule.rejected', $hasil['reschedule']);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan halaman Reschedule Success dengan e-tiket terbaru.
      */
@@ -271,6 +278,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan halaman Reschedule Denied beserta alasan penolakan.
      */
@@ -289,6 +297,7 @@ class RescheduleController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mengambil pesanan milik buyer yang sedang login beserta relasi yang dibutuhkan.
      */
@@ -300,6 +309,7 @@ class RescheduleController extends Controller
             ->findOrFail($pemesanan->getKey());
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mengambil pengajuan reschedule milik buyer yang sedang login.
      */
@@ -317,6 +327,7 @@ class RescheduleController extends Controller
             ->findOrFail($reschedule->getKey());
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Query jadwal pengganti dengan rute yang sama, bukan jadwal lama,
      * belum berangkat, serta menyertakan jumlah kursi tersedia.
@@ -338,6 +349,7 @@ class RescheduleController extends Controller
             ->orderBy('jam_berangkat');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mengambil satu jadwal pengganti yang valid untuk pesanan.
      */
@@ -348,6 +360,7 @@ class RescheduleController extends Controller
             ->firstOrFail();
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menghitung rincian biaya reschedule:
      * biaya administrasi + selisih harga tiket baru (jika lebih mahal) + pajak.
@@ -369,6 +382,7 @@ class RescheduleController extends Controller
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memeriksa ketentuan reschedule. Mengembalikan alasan penolakan
      * atau null jika pengajuan memenuhi ketentuan.
@@ -404,6 +418,7 @@ class RescheduleController extends Controller
         return null;
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Waktu keberangkatan jadwal dalam bentuk Carbon.
      */
@@ -412,6 +427,7 @@ class RescheduleController extends Controller
         return $jadwal->tanggal_berangkat->copy()->setTimeFromTimeString($jadwal->jam_berangkat);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Batas akhir pengajuan reschedule (12 jam sebelum keberangkatan awal).
      */
@@ -420,6 +436,7 @@ class RescheduleController extends Controller
         return $this->waktuKeberangkatan($jadwalLama)->subHours(self::BATAS_JAM_RESCHEDULE);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Apakah pengajuan masih memenuhi batas waktu reschedule.
      */
@@ -428,6 +445,7 @@ class RescheduleController extends Controller
         return now()->lessThanOrEqualTo($this->batasWaktuReschedule($jadwalLama));
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mencatat pengajuan reschedule beserta hasil validasinya.
      */

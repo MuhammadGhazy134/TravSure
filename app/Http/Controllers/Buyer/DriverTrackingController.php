@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Menghubungi Driver sesuai robustness & sequence diagram CDR:
  * - Melacak Perjalanan -> Halaman Pantau Driver
@@ -19,6 +20,7 @@ use Illuminate\View\View;
  */
 class DriverTrackingController extends Controller
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan daftar perjalanan aktif milik buyer untuk dipantau.
      */
@@ -46,6 +48,7 @@ class DriverTrackingController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan Halaman Pantau Driver berisi informasi perjalanan,
      * data driver, serta opsi kontak driver.
@@ -80,6 +83,7 @@ class DriverTrackingController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memproses aksi klik tombol Hubungi: memeriksa kepemilikan pesanan,
      * status pesanan aktif, penugasan driver, dan ketersediaan nomor telepon,
@@ -130,6 +134,7 @@ class DriverTrackingController extends Controller
             ));
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mengambil pesanan milik buyer yang sedang login beserta relasi yang dibutuhkan.
      */
@@ -148,6 +153,7 @@ class DriverTrackingController extends Controller
             ->findOrFail($pemesanan->getKey());
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Pesanan dianggap aktif jika masih menunggu pembayaran atau sudah dikonfirmasi.
      */
@@ -159,6 +165,7 @@ class DriverTrackingController extends Controller
         ], true);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Kontak driver hanya dapat diproses untuk pesanan aktif yang sudah
      * memiliki driver dengan nomor telepon.
@@ -170,6 +177,7 @@ class DriverTrackingController extends Controller
             && trim((string) $driver->nomor_telepon) !== '';
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Label status perjalanan terkini untuk pill pada Halaman Pantau Driver.
      */
@@ -203,6 +211,7 @@ class DriverTrackingController extends Controller
         return 'Driver ditugaskan';
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Kelas warna pill status perjalanan.
      */
@@ -219,6 +228,7 @@ class DriverTrackingController extends Controller
         return 'warning';
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Inisial nama driver untuk avatar.
      */
@@ -234,6 +244,7 @@ class DriverTrackingController extends Controller
         return $inisial !== '' ? $inisial : 'DR';
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Tautan chat WhatsApp ke driver beserta konteks pesanan buyer.
      */
@@ -262,6 +273,7 @@ class DriverTrackingController extends Controller
         return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Daftar langkah status perjalanan yang ditampilkan pada halaman tracking.
      *

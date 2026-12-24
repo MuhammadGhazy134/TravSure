@@ -6,6 +6,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('pengajuan_reschedule');
     Schema::dropIfExists('pembayaran');
@@ -116,6 +117,7 @@ beforeEach(function (): void {
     });
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function pastikanAkunBuyerReschedule(int $buyerId = 1): void
 {
     if (DB::table('akun_buyer')->where('id_akun_buyer', $buyerId)->exists()) {
@@ -132,6 +134,7 @@ function pastikanAkunBuyerReschedule(int $buyerId = 1): void
     ]);
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function masukSebagaiBuyerReschedule(int $buyerId = 1): void
 {
     pastikanAkunBuyerReschedule($buyerId);
@@ -143,9 +146,11 @@ function masukSebagaiBuyerReschedule(int $buyerId = 1): void
         'email' => 'buyer'.$buyerId.'@example.com',
     ]);
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     test()->actingAs($buyer, 'buyer');
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @param  array<int, array{0: string, 1: string}>  $kursi
  * @return array{jadwal_id: int, kursi_ids: array<string, int>}
@@ -183,6 +188,7 @@ function buatJadwalReschedule(int $sellerId, int $armadaId, array $overrides = [
     return ['jadwal_id' => $jadwalId, 'kursi_ids' => $kursiIds];
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @return array{
  *     seller_id: int,
@@ -267,6 +273,7 @@ function buatPesananReschedule(array $overrides = []): array
     ];
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('route alur reschedule buyer terdaftar', function (): void {
     expect(route('buyer.reschedule.create', 1))->toContain('/buyer/reschedule/1');
     expect(route('buyer.reschedule.search', 1))->toContain('/buyer/reschedule/1/ketersediaan');
@@ -277,6 +284,7 @@ test('route alur reschedule buyer terdaftar', function (): void {
     expect(route('buyer.reschedule.rejected', 1))->toContain('/buyer/reschedule/hasil/1/ditolak');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('guest diarahkan ke halaman login buyer saat membuka alur reschedule', function (): void {
     $pesanan = buatPesananReschedule();
 
@@ -294,6 +302,7 @@ test('guest diarahkan ke halaman login buyer saat membuka alur reschedule', func
     ])->assertRedirect(route('buyer.login'));
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat membuka formulir reschedule untuk pesanan aktifnya', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -315,6 +324,7 @@ test('buyer dapat membuka formulir reschedule untuk pesanan aktifnya', function 
     expect($jadwalBaru['jadwal_id'])->toBeInt();
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer tidak dapat mengakses pesanan milik buyer lain pada alur reschedule', function (): void {
     $pesanan = buatPesananReschedule(['buyer_id' => 1]);
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id']);
@@ -347,6 +357,7 @@ test('buyer tidak dapat mengakses pesanan milik buyer lain pada alur reschedule'
     expect(DB::table('pengajuan_reschedule')->count())->toBe(0);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('formulir reschedule memvalidasi tanggal dan alasan', function (): void {
     $pesanan = buatPesananReschedule();
     masukSebagaiBuyerReschedule(1);
@@ -370,6 +381,7 @@ test('formulir reschedule memvalidasi tanggal dan alasan', function (): void {
         ->assertSessionHasErrors(['alasan']);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat mencari jadwal pengganti yang tersedia beserta biaya tambahan', function (): void {
     $pesanan = buatPesananReschedule();
 
@@ -423,6 +435,7 @@ test('buyer dapat mencari jadwal pengganti yang tersedia beserta biaya tambahan'
         ->assertDontSeeText('18:00');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pencarian jadwal pengganti dapat difilter berdasarkan jam keberangkatan', function (): void {
     $pesanan = buatPesananReschedule();
     $tanggalBaru = today()->addDays(4)->toDateString();
@@ -458,6 +471,7 @@ test('pencarian jadwal pengganti dapat difilter berdasarkan jam keberangkatan', 
         ->assertSeeText('Jadwal tidak tersedia');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat melihat detail biaya reschedule', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -482,6 +496,7 @@ test('buyer dapat melihat detail biaya reschedule', function (): void {
         ->assertSeeText('13:00');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer tidak dapat memilih jadwal lama atau jadwal rute berbeda pada detail biaya', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBedaRute = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -501,6 +516,7 @@ test('buyer tidak dapat memilih jadwal lama atau jadwal rute berbeda pada detail
     ])->assertNotFound();
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat melihat halaman konfirmasi reschedule', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -527,6 +543,7 @@ test('buyer dapat melihat halaman konfirmasi reschedule', function (): void {
         ->assertSeeText('Rp 75.000');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pengajuan reschedule yang memenuhi ketentuan memperbarui jadwal, kursi, dan menampilkan halaman berhasil', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -587,6 +604,7 @@ test('pengajuan reschedule yang memenuhi ketentuan memperbarui jadwal, kursi, da
         ->assertSeeText('Perubahan jadwal meeting');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('reschedule memilih kursi tersedia lain jika nomor kursi lama tidak tersedia pada jadwal baru', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -612,6 +630,7 @@ test('reschedule memilih kursi tersedia lain jika nomor kursi lama tidak tersedi
     expect(DB::table('kursi')->where('id_kursi', $pesanan['kursi_id'])->value('status_kursi'))->toBe('tersedia');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pengajuan reschedule ditolak dan menampilkan halaman ditolak saat melewati batas 12 jam', function (): void {
     $waktuLama = now()->addHours(6);
     $pesanan = buatPesananReschedule([
@@ -654,6 +673,7 @@ test('pengajuan reschedule ditolak dan menampilkan halaman ditolak saat melewati
         ->assertNotFound();
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pengajuan reschedule ditolak saat pesanan tidak aktif', function (): void {
     $pesanan = buatPesananReschedule(['status_pemesanan' => 'selesai']);
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id']);
@@ -673,6 +693,7 @@ test('pengajuan reschedule ditolak saat pesanan tidak aktif', function (): void 
         ->toBe($pesanan['jadwal_id']);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pengajuan reschedule ditolak saat jadwal baru sama, rute berbeda, atau kursi habis', function (): void {
     $pesanan = buatPesananReschedule();
     $jadwalBedaRute = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id'], [
@@ -720,6 +741,7 @@ test('pengajuan reschedule ditolak saat jadwal baru sama, rute berbeda, atau kur
     expect((int) $pemesanan->id_kursi)->toBe($pesanan['kursi_id']);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer tidak dapat melihat halaman hasil reschedule milik buyer lain', function (): void {
     $pesanan = buatPesananReschedule(['buyer_id' => 1]);
     $jadwalBaru = buatJadwalReschedule($pesanan['seller_id'], $pesanan['armada_id']);
@@ -742,6 +764,7 @@ test('buyer tidak dapat melihat halaman hasil reschedule milik buyer lain', func
         ->assertNotFound();
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('halaman pesanan saya menampilkan tombol reschedule untuk pesanan aktif', function (): void {
     $pesananAktif = buatPesananReschedule(['kode_booking' => 'TRV-AKTIF']);
     buatPesananReschedule([

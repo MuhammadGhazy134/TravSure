@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Mengelola Pesanan Seller sesuai sequence diagram CDR (Gambar 47):
  * - GET /orders (daftar pesanan)
@@ -18,6 +19,7 @@ use Illuminate\View\View;
  */
 class OrderController extends Controller
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan daftar pesanan milik seller yang sedang login.
      */
@@ -58,6 +60,7 @@ class OrderController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan detail pesanan milik seller yang sedang login, termasuk
      * data penumpang, jadwal, kursi, pembayaran, serta driver dan kendaraan
@@ -84,6 +87,7 @@ class OrderController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mencari pesanan berdasarkan kode booking atau nama penumpang.
      */
