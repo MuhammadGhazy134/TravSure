@@ -41,6 +41,154 @@ class BookingDemoSeeder extends Seeder
         }
 
         $this->buatAkunBuyer();
+        $this->buatPesananDemo($sellerId);
+    }
+
+    /**
+     * Membuat contoh pesanan untuk demo halaman Kelola Pesanan Seller.
+     */
+    private function buatPesananDemo(int $sellerId): void
+    {
+        $buyerId = (int) DB::table('akun_buyer')
+            ->where('email', 'demo.buyer@travsure.test')
+            ->value('id_akun_buyer');
+
+        $daftarJadwal = DB::table('jadwal_travel')
+            ->where('id_akun_seller', $sellerId)
+            ->orderBy('id_jadwal')
+            ->get();
+
+        if ($buyerId === 0 || $daftarJadwal->isEmpty()) {
+            return;
+        }
+
+        $daftarPesanan = [
+            [
+                'kode_booking' => 'TRV-88291',
+                'nama_penumpang' => 'Zayn Malik',
+                'nomor_telepon' => '081234567801',
+                'email' => 'zayn@example.com',
+                'status_pemesanan' => 'dikonfirmasi',
+                'metode_pembayaran' => 'E-Wallet & QRIS',
+                'hari_lalu' => 1,
+            ],
+            [
+                'kode_booking' => 'TRV-88301',
+                'nama_penumpang' => 'Nadia Putri',
+                'nomor_telepon' => '081234567802',
+                'email' => 'nadia@example.com',
+                'status_pemesanan' => 'pending',
+                'metode_pembayaran' => null,
+                'hari_lalu' => 0,
+            ],
+            [
+                'kode_booking' => 'TRV-88322',
+                'nama_penumpang' => 'Budi Santoso',
+                'nomor_telepon' => '081234567803',
+                'email' => 'budi@example.com',
+                'status_pemesanan' => 'selesai',
+                'metode_pembayaran' => 'Transfer Bank',
+                'hari_lalu' => 5,
+            ],
+        ];
+
+        foreach ($daftarPesanan as $index => $data) {
+            if (DB::table('pemesanan_travel')->where('kode_booking', $data['kode_booking'])->exists()) {
+                continue;
+            }
+
+            $jadwal = $daftarJadwal[$index % $daftarJadwal->count()];
+
+            $kursi = DB::table('kursi')
+                ->where('id_jadwal', $jadwal->id_jadwal)
+                ->where('status_kursi', 'tersedia')
+                ->orderBy('id_kursi')
+                ->first();
+
+            if (! $kursi) {
+                continue;
+            }
+
+            DB::transaction(function () use ($buyerId, $data, $jadwal, $kursi, $sellerId): void {
+                $penumpangId = DB::table('penumpang')->insertGetId([
+                    'nama_penumpang' => $data['nama_penumpang'],
+                    'nomor_telepon' => $data['nomor_telepon'],
+                    'email' => $data['email'],
+                    'status_penumpang' => 'aktif',
+                ]);
+
+                DB::table('kursi')
+                    ->where('id_kursi', $kursi->id_kursi)
+                    ->update(['status_kursi' => 'terpesan']);
+
+                $tanggalPemesanan = now()->subDays($data['hari_lalu']);
+
+                $pemesananId = DB::table('pemesanan_travel')->insertGetId([
+                    'kode_booking' => $data['kode_booking'],
+                    'id_akun_buyer' => $buyerId,
+                    'id_penumpang' => $penumpangId,
+                    'id_jadwal' => $jadwal->id_jadwal,
+                    'id_kursi' => $kursi->id_kursi,
+                    'titik_jemput' => $jadwal->titik_keberangkatan ?: 'Terminal '.$jadwal->kota_asal,
+                    'titik_antar' => 'Terminal '.$jadwal->kota_tujuan,
+                    'total_harga' => $jadwal->harga_tiket,
+                    'status_pemesanan' => $data['status_pemesanan'],
+                    'tanggal_pemesanan' => $tanggalPemesanan->toDateTimeString(),
+                ]);
+
+                if ($data['metode_pembayaran'] !== null) {
+                    $hargaTiket = (float) $jadwal->harga_tiket;
+
+                    DB::table('pembayaran')->insert([
+                        'id_pemesanan' => $pemesananId,
+                        'metode_pembayaran' => $data['metode_pembayaran'],
+                        'harga_tiket' => $hargaTiket,
+                        'biaya_layanan' => 5000,
+                        'total_pembayaran' => $hargaTiket + 5000,
+                        'status_pembayaran' => 'lunas',
+                        'waktu_pembayaran' => $tanggalPemesanan->copy()->addMinutes(10)->toDateTimeString(),
+                    ]);
+                }
+
+                if ($data['status_pemesanan'] === 'dikonfirmasi') {
+                    $driverId = $this->pastikanDriverDemo($sellerId);
+
+                    if (! DB::table('penugasan_driver')->where('id_pemesanan', $pemesananId)->exists()) {
+                        DB::table('penugasan_driver')->insert([
+                            'id_akun_seller' => $sellerId,
+                            'id_jadwal' => $jadwal->id_jadwal,
+                            'id_pemesanan' => $pemesananId,
+                            'id_driver' => $driverId,
+                            'id_armada' => $jadwal->id_armada,
+                            'status_penugasan' => 'ditugaskan',
+                        ]);
+                    }
+                }
+            });
+        }
+    }
+
+    /**
+     * Membuat driver demo jika belum tersedia.
+     */
+    private function pastikanDriverDemo(int $sellerId): int
+    {
+        $id = DB::table('driver')->where('kode_driver', 'DRV-001')->value('id_driver');
+
+        if ($id) {
+            return (int) $id;
+        }
+
+        return (int) DB::table('driver')->insertGetId([
+            'id_akun_seller' => $sellerId,
+            'kode_driver' => 'DRV-001',
+            'nama_driver' => 'Agus Wijaya',
+            'nomor_telepon' => '081298765432',
+            'rating' => 4.80,
+            'status_ketersediaan' => 'tersedia',
+            'lokasi_terkini' => 'Surabaya',
+            'masa_kerja' => '3 tahun',
+        ]);
     }
 
     /**

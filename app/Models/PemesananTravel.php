@@ -67,9 +67,22 @@ class PemesananTravel extends Model
             ->latest('id_pembayaran');
     }
 
+    public function penugasanDriver(): HasOne
+    {
+        return $this->hasOne(PenugasanDriver::class, 'id_pemesanan', 'id_pemesanan')
+            ->latestOfMany('id_penugasan');
+    }
+
     public function scopeMilikBuyer(Builder $query, int $buyerId): Builder
     {
         return $query->where('id_akun_buyer', $buyerId);
+    }
+
+    public function scopeMilikSeller(Builder $query, int $sellerId): Builder
+    {
+        return $query->whereHas('jadwal', function (Builder $query) use ($sellerId): void {
+            $query->where('id_akun_seller', $sellerId);
+        });
     }
 
     public function scopeAktif(Builder $query): Builder

@@ -15,6 +15,7 @@ use App\Http\Controllers\ProsesPermintaanPembukaanCaraPemesanan;
 use App\Http\Controllers\ProsesPermintaanPembukaanCaraReschedule;
 use App\Http\Controllers\ProsesPermintaanPembukaanTampilanPusatBantuan;
 use App\Http\Controllers\ProsesPilihanSaluranKontak;
+use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\TestimoniController;
 use Illuminate\Support\Facades\Route;
@@ -224,6 +225,31 @@ Route::get('/seller/dashboard', [
     SellerDashboardController::class,
     'showSellerDashboard',
 ])->name('seller.dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Seller - UC-16 Mengelola Pesanan
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:seller')
+    ->prefix('seller')
+    ->name('seller.')
+    ->group(function (): void {
+        Route::get('/orders', [
+            SellerOrderController::class,
+            'teruskanPermintaanDaftarPesanan',
+        ])->name('orders.index');
+
+        Route::get('/orders/{pemesanan}', [
+            SellerOrderController::class,
+            'teruskanPermintaanDetailPesanan',
+        ])->name('orders.show');
+    });
+
+// Link preview lama diarahkan ke halaman pesanan seller yang sudah dinamis.
+Route::redirect('/preview/seller/orders/index', '/seller/orders');
+Route::redirect('/preview/seller/orders/detail', '/seller/orders');
 
 /*
 |--------------------------------------------------------------------------

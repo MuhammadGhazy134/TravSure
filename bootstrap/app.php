@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn () => route('buyer.login'));
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('seller', 'seller/*')
+            ? route('seller.login')
+            : route('buyer.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
