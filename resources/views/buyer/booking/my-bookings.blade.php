@@ -73,6 +73,11 @@
                     <a href="{{ route('buyer.booking.success', $pemesanan) }}" class="btn outline small">
                         Detail Pesanan
                     </a>
+
+                    <a href="{{ route('buyer.tracking.show', $pemesanan) }}" class="btn outline small">
+                        <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+                        Pantau Driver
+                    </a>
                 </div>
             </section>
         @empty

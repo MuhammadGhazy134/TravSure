@@ -56,6 +56,11 @@ class PemesananTravel extends Model
         return $this->belongsTo(JadwalTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    public function perjalanan(): BelongsTo
+    {
+        return $this->belongsTo(Perjalanan::class, 'id_perjalanan', 'id_perjalanan');
+    }
+
     public function kursi(): BelongsTo
     {
         return $this->belongsTo(Kursi::class, 'id_kursi', 'id_kursi');
@@ -65,6 +70,12 @@ class PemesananTravel extends Model
     {
         return $this->hasOne(Pembayaran::class, 'id_pemesanan', 'id_pemesanan')
             ->latest('id_pembayaran');
+    }
+
+    public function penugasanDriver(): HasOne
+    {
+        return $this->hasOne(PenugasanDriver::class, 'id_pemesanan', 'id_pemesanan')
+            ->latestOfMany('id_penugasan');
     }
 
     public function scopeMilikBuyer(Builder $query, int $buyerId): Builder
