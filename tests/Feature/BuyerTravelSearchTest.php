@@ -4,6 +4,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('kursi');
     Schema::dropIfExists('jadwal_travel');
@@ -42,6 +43,7 @@ beforeEach(function (): void {
     });
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function createTravelScheduleFixture(
     string $origin,
     string $destination,
@@ -88,6 +90,7 @@ function createTravelScheduleFixture(
     }
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer can view upcoming schedules that still have available seats', function (): void {
     createTravelScheduleFixture(
         'Surabaya',
@@ -123,6 +126,7 @@ test('buyer can view upcoming schedules that still have available seats', functi
         ->assertDontSee('Sidoarjo');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer can filter schedules by origin destination and departure date', function (): void {
     $departureDate = today()->addDays(4)->toDateString();
 
@@ -139,12 +143,14 @@ test('buyer can filter schedules by origin destination and departure date', func
         ->assertDontSeeText('Surabaya → Malang');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer search validates the departure date format', function (): void {
     $this->get(route('buyer.travel.index', ['tanggal' => 'not-a-date']))
         ->assertRedirect()
         ->assertSessionHasErrors('tanggal');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): void {
     $departureDate = today()->addDays(4)->toDateString();
 
@@ -161,6 +167,7 @@ test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): voi
         ->assertDontSeeText('Jakarta → Bandung');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer search memvalidasi tanggal pulang dan jumlah penumpang', function (): void {
     $this->get(route('buyer.travel.index', [
         'tanggal' => today()->addDays(5)->toDateString(),

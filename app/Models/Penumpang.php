@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Penumpang extends Model
 {
     protected $table = 'penumpang';
@@ -20,6 +21,7 @@ class Penumpang extends Model
         'status_penumpang',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanans(): HasMany
     {
         return $this->hasMany(PemesananTravel::class, 'id_penumpang', 'id_penumpang');

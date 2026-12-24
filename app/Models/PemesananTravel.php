@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class PemesananTravel extends Model
 {
     public const STATUS_PENDING = 'pending';
@@ -39,6 +40,7 @@ class PemesananTravel extends Model
         'tanggal_pemesanan',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     protected function casts(): array
     {
         return [
@@ -47,48 +49,57 @@ class PemesananTravel extends Model
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function penumpang(): BelongsTo
     {
         return $this->belongsTo(Penumpang::class, 'id_penumpang', 'id_penumpang');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function jadwal(): BelongsTo
     {
         return $this->belongsTo(JadwalTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function perjalanan(): BelongsTo
     {
         return $this->belongsTo(Perjalanan::class, 'id_perjalanan', 'id_perjalanan');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function kursi(): BelongsTo
     {
         return $this->belongsTo(Kursi::class, 'id_kursi', 'id_kursi');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pembayaran(): HasOne
     {
         return $this->hasOne(Pembayaran::class, 'id_pemesanan', 'id_pemesanan')
             ->latest('id_pembayaran');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pengajuanReschedule(): HasMany
     {
         return $this->hasMany(PengajuanReschedule::class, 'id_pemesanan', 'id_pemesanan');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function penugasanDriver(): HasOne
     {
         return $this->hasOne(PenugasanDriver::class, 'id_pemesanan', 'id_pemesanan')
             ->latestOfMany('id_penugasan');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function scopeMilikBuyer(Builder $query, int $buyerId): Builder
     {
         return $query->where('id_akun_buyer', $buyerId);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function scopeMilikSeller(Builder $query, int $sellerId): Builder
     {
         return $query->whereHas('jadwal', function (Builder $query) use ($sellerId): void {
@@ -96,6 +107,7 @@ class PemesananTravel extends Model
         });
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function scopeAktif(Builder $query): Builder
     {
         return $query->whereIn('status_pemesanan', [
@@ -104,6 +116,7 @@ class PemesananTravel extends Model
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function scopeRiwayat(Builder $query): Builder
     {
         return $query->whereIn('status_pemesanan', [

@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class TravelSearchController extends Controller
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 4: cariJadwal().
      * Menampilkan jadwal yang akan berangkat dan masih punya kursi tersedia.
@@ -87,6 +89,7 @@ class TravelSearchController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 11: detailJadwal().
      * Menampilkan detail perjalanan, harga tiket, dan fasilitas.

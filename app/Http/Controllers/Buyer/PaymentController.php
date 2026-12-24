@@ -13,8 +13,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class PaymentController extends Controller
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 45: prosesPembayaran().
      * Menyimpan data pembayaran (46-47), memperbarui status pemesanan (48-49),
@@ -73,6 +75,7 @@ class PaymentController extends Controller
         return redirect()->route('buyer.booking.success', $pemesanan);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 52-53: menampilkan halaman pembayaran berhasil
      * (ID booking, rute, kursi, total pembayaran, dan e-ticket).
@@ -88,6 +91,7 @@ class PaymentController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     private function kirimNotifikasiETicket(PemesananTravel $pemesanan): void
     {
         $pemesanan->load(['jadwal', 'kursi']);

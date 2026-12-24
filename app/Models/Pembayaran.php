@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Pembayaran extends Model
 {
     public const STATUS_PENDING = 'pending';
@@ -35,6 +36,7 @@ class Pembayaran extends Model
         'waktu_pembayaran',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     protected function casts(): array
     {
         return [
@@ -45,11 +47,13 @@ class Pembayaran extends Model
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanan(): BelongsTo
     {
         return $this->belongsTo(PemesananTravel::class, 'id_pemesanan', 'id_pemesanan');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * @return array<string, string>
      */

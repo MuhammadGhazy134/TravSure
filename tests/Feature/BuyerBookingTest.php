@@ -7,6 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('notifikasi');
     Schema::dropIfExists('pembayaran');
@@ -96,6 +97,7 @@ beforeEach(function (): void {
     });
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 function masukSebagaiBuyer(int $buyerId): void
 {
     $buyer = new AkunBuyer;
@@ -105,9 +107,11 @@ function masukSebagaiBuyer(int $buyerId): void
         'email' => 'buyer'.$buyerId.'@example.com',
     ]);
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     test()->actingAs($buyer, 'buyer');
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @return array{jadwal_id: int, kursi_ids: array<int, int>}
  */
@@ -149,6 +153,7 @@ function buatJadwalTravel(array $overrides = []): array
     return ['jadwal_id' => $jadwalId, 'kursi_ids' => $kursiIds];
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * @return array<string, string>
  */
@@ -166,6 +171,7 @@ function dataPemesanan(int $kursiId, array $overrides = []): array
     ], $overrides);
 }
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('guest diarahkan ke halaman login saat membuka pemesanan', function (): void {
     $jadwal = buatJadwalTravel();
 
@@ -173,6 +179,7 @@ test('guest diarahkan ke halaman login saat membuka pemesanan', function (): voi
         ->assertRedirect(route('buyer.login'));
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat melihat detail jadwal sebelum memesan', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -188,6 +195,7 @@ test('buyer dapat melihat detail jadwal sebelum memesan', function (): void {
         ->assertSeeText('AC');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat melihat ketersediaan kursi pada jadwal', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -208,6 +216,7 @@ test('buyer dapat melihat ketersediaan kursi pada jadwal', function (): void {
         ->assertSeeText('A3');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat memilih kursi lalu kursi tersimpan di sesi', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -223,6 +232,7 @@ test('buyer dapat memilih kursi lalu kursi tersimpan di sesi', function (): void
         ->assertSeeText('Lengkapi Pesanan');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('kursi yang sudah terpesan tidak dapat disimpan sebagai kursi terpilih', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -238,6 +248,7 @@ test('kursi yang sudah terpesan tidak dapat disimpan sebagai kursi terpilih', fu
         ->assertSessionHasErrors('id_kursi');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat membuka formulir data penumpang untuk kursi terpilih', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -254,6 +265,7 @@ test('buyer dapat membuka formulir data penumpang untuk kursi terpilih', functio
         ->assertSeeText('Rp 125.000');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('formulir penumpang dialihkan jika belum ada kursi terpilih', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -263,6 +275,7 @@ test('formulir penumpang dialihkan jika belum ada kursi terpilih', function (): 
         ->assertSessionHasErrors('id_kursi');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('formulir penumpang dialihkan jika kursi terpilih sudah terpesan', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -280,6 +293,7 @@ test('formulir penumpang dialihkan jika kursi terpilih sudah terpesan', function
         ->assertSessionHasErrors('id_kursi');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat menyimpan pemesanan dan kursi menjadi terpesan', function (): void {
     masukSebagaiBuyer(7);
     $jadwal = buatJadwalTravel();
@@ -322,6 +336,7 @@ test('buyer dapat menyimpan pemesanan dan kursi menjadi terpesan', function (): 
     ]);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('kursi yang sudah terpesan tidak dapat dipesan lagi', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -339,6 +354,7 @@ test('kursi yang sudah terpesan tidak dapat dipesan lagi', function (): void {
     $this->assertDatabaseCount('pembayaran', 0);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('kursi dari jadwal lain ditolak', function (): void {
     masukSebagaiBuyer(1);
     $jadwalPertama = buatJadwalTravel();
@@ -356,6 +372,7 @@ test('kursi dari jadwal lain ditolak', function (): void {
     ]);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('data penumpang wajib diisi dengan benar', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel();
@@ -374,6 +391,7 @@ test('data penumpang wajib diisi dengan benar', function (): void {
     $this->assertDatabaseCount('pemesanan_travel', 0);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pembayaran mengonfirmasi pemesanan dan mencatat waktu pembayaran', function (): void {
     masukSebagaiBuyer(3);
     $jadwal = buatJadwalTravel();
@@ -423,6 +441,7 @@ test('pembayaran mengonfirmasi pemesanan dan mencatat waktu pembayaran', functio
         ->assertSeeText('Dikonfirmasi');
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('metode pembayaran yang tidak dikenal ditolak', function (): void {
     masukSebagaiBuyer(3);
     $jadwal = buatJadwalTravel();
@@ -446,6 +465,7 @@ test('metode pembayaran yang tidak dikenal ditolak', function (): void {
     $this->assertDatabaseCount('notifikasi', 0);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('pembayaran yang sama tidak diproses dua kali', function (): void {
     masukSebagaiBuyer(3);
     $jadwal = buatJadwalTravel();
@@ -467,6 +487,7 @@ test('pembayaran yang sama tidak diproses dua kali', function (): void {
     $this->assertDatabaseCount('notifikasi', 1);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer tidak dapat mengakses pesanan milik buyer lain', function (): void {
     masukSebagaiBuyer(7);
     $jadwal = buatJadwalTravel();
@@ -487,6 +508,7 @@ test('buyer tidak dapat mengakses pesanan milik buyer lain', function (): void {
     ])->assertForbidden();
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('daftar pesanan hanya menampilkan pesanan milik buyer yang login', function (): void {
     masukSebagaiBuyer(7);
     $jadwalPertama = buatJadwalTravel();
@@ -517,6 +539,7 @@ test('daftar pesanan hanya menampilkan pesanan milik buyer yang login', function
         ->assertDontSeeText($kodeBuyer8);
 });
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 test('jadwal yang sudah lewat tidak dapat dipesan', function (): void {
     masukSebagaiBuyer(1);
     $jadwal = buatJadwalTravel([

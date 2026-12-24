@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Kursi extends Model
 {
     public const STATUS_TERSEDIA = 'tersedia';
@@ -24,11 +25,13 @@ class Kursi extends Model
         'status_kursi',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function jadwal(): BelongsTo
     {
         return $this->belongsTo(JadwalTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanans(): HasMany
     {
         return $this->hasMany(PemesananTravel::class, 'id_kursi', 'id_kursi');

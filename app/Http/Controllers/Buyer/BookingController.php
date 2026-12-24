@@ -16,8 +16,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class BookingController extends Controller
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 18: pilihKursi().
      * Menampilkan denah dan ketersediaan kursi pada jadwal.
@@ -38,6 +40,7 @@ class BookingController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 25: simpanKursiTerpilih().
      * Memvalidasi kursi (step 26-27) lalu menyimpannya sementara di sesi.
@@ -67,6 +70,7 @@ class BookingController extends Controller
         return redirect()->route('buyer.booking.seats', $jadwal);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menampilkan formulir data penumpang untuk kursi terpilih.
      */
@@ -94,6 +98,7 @@ class BookingController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 37: simpanPemesanan().
      * Menyimpan data pemesanan (status pending), lalu menampilkan halaman
@@ -149,6 +154,7 @@ class BookingController extends Controller
         return redirect()->route('buyer.booking.payment', $pemesanan);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 40-41: menampilkan halaman pembayaran
      * (harga tiket, biaya layanan, total pembayaran, metode pembayaran).
@@ -174,6 +180,7 @@ class BookingController extends Controller
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Jadwal yang sudah lewat tidak boleh dipesan.
      */
@@ -182,11 +189,13 @@ class BookingController extends Controller
         abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     private function kunciSesiKursi(JadwalTravel $jadwal): string
     {
         return 'kursi_terpilih.'.$jadwal->id_jadwal;
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Kursi yang disimpan di sesi, hanya jika masih tersedia.
      */
@@ -203,6 +212,7 @@ class BookingController extends Controller
         return $kursi && $kursi->status_kursi === Kursi::STATUS_TERSEDIA ? $kursi : null;
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat kode booking unik dengan format TRV-XXXXX.
      */

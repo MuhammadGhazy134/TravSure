@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Perjalanan extends Model
 {
     public const STATUS_BELUM_DIMULAI = 'belum_dimulai';
@@ -29,16 +30,19 @@ class Perjalanan extends Model
         'status_perjalanan',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function jadwal(): BelongsTo
     {
         return $this->belongsTo(JadwalTravel::class, 'id_jadwal', 'id_jadwal');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function pemesanans(): HasMany
     {
         return $this->hasMany(PemesananTravel::class, 'id_perjalanan', 'id_perjalanan');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Label status perjalanan untuk ditampilkan ke buyer.
      */

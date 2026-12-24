@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Data contoh untuk demo use case "Melakukan Pemesanan Travel".
  *
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class BookingDemoSeeder extends Seeder
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat akun seller, armada, jadwal, dan kursi contoh.
      */
@@ -44,6 +46,7 @@ class BookingDemoSeeder extends Seeder
         $this->buatPesananDemo($sellerId);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat contoh pesanan untuk demo halaman Kelola Pesanan Seller.
      */
@@ -168,6 +171,7 @@ class BookingDemoSeeder extends Seeder
         }
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat driver demo jika belum tersedia.
      */
@@ -191,6 +195,7 @@ class BookingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat akun seller demo.
      */
@@ -211,6 +216,7 @@ class BookingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat akun buyer demo.
      */
@@ -231,6 +237,7 @@ class BookingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat armada milik seller demo.
      */
@@ -252,6 +259,7 @@ class BookingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat jadwal travel pada tanggal yang akan datang.
      *
@@ -287,6 +295,7 @@ class BookingDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat kursi untuk sebuah jadwal.
      */

@@ -103,6 +103,7 @@
                 <small>Dashboard</small>
             </a>
 
+            {{-- Dikerjakan oleh Muhammad Ghazy (134) --}}
             <a class="{{ $nav === 'pesanan' ? 'active' : '' }}"
               href="{{ route('seller.orders.index') }}">
                 <svg class="icon">

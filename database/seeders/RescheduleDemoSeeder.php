@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 /**
  * Data contoh untuk demo use case "Melakukan Reschedule" (Buyer).
  *
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RescheduleDemoSeeder extends Seeder
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat jadwal pembanding dan satu pesanan aktif milik buyer demo
      * yang masih memenuhi batas waktu reschedule.
@@ -81,6 +83,7 @@ class RescheduleDemoSeeder extends Seeder
         $this->pastikanPesananDemo($buyerId, $jadwalLamaId);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mengambil atau membuat jadwal travel.
      */
@@ -119,6 +122,7 @@ class RescheduleDemoSeeder extends Seeder
         ]);
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat kursi untuk jadwal jika belum tersedia.
      */
@@ -144,6 +148,7 @@ class RescheduleDemoSeeder extends Seeder
         }
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat atau menyegarkan pesanan demo agar selalu memenuhi
      * batas waktu reschedule saat seeder dijalankan ulang.

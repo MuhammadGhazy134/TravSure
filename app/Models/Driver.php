@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Driver extends Model
 {
     protected $table = 'driver';
@@ -25,6 +26,7 @@ class Driver extends Model
         'masa_kerja',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     protected function casts(): array
     {
         return [
@@ -32,11 +34,13 @@ class Driver extends Model
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function seller(): BelongsTo
     {
         return $this->belongsTo(AkunSeller::class, 'id_akun_seller', 'id_akun_seller');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function penugasan(): HasMany
     {
         return $this->hasMany(PenugasanDriver::class, 'id_driver', 'id_driver');

@@ -134,6 +134,7 @@
     <div class="service-grid seller-actions">
 
         {{-- Pengelolaan Pesanan --}}
+        {{-- Dikerjakan oleh Muhammad Ghazy (134) --}}
         <a
             class="service-tile"
             href="{{ route('seller.orders.index') }}"
@@ -224,6 +225,7 @@
 
         @endphp
 
+        {{-- Dikerjakan oleh Muhammad Ghazy (134) --}}
         <a
             class="list-item"
             href="{{ route('seller.orders.show', $pesanan->id_pemesanan) }}"

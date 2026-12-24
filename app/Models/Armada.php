@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class Armada extends Model
 {
     protected $table = 'armada';
@@ -22,11 +23,13 @@ class Armada extends Model
         'fasilitas',
     ];
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     public function jadwal(): HasMany
     {
         return $this->hasMany(JadwalTravel::class, 'id_armada', 'id_armada');
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * @return array<int, string>
      */

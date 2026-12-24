@@ -6,8 +6,10 @@ use App\Models\JadwalTravel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+## Dikerjakan oleh Muhammad Ghazy (134)
 class StoreBookingRequest extends FormRequest
 {
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Autentikasi buyer ditangani oleh middleware auth:buyer.
      */
@@ -16,6 +18,7 @@ class StoreBookingRequest extends FormRequest
         return true;
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * @return array<string, array<int, mixed>>
      */
@@ -42,6 +45,7 @@ class StoreBookingRequest extends FormRequest
         ];
     }
 
+    ## Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * @return array<string, string>
      */
