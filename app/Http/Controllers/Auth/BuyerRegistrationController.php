@@ -7,6 +7,12 @@ use App\Models\AkunBuyer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Nama     : Muhammad Rifqi Ahnaf Novanto
+ * NRP      : 5026241118
+ * Kelas    : PPPL A
+ * Use Case : UC-01 - Membuat Akun Baru
+ */
 class BuyerRegistrationController extends Controller
 {
     public function showRegistrationForm()
