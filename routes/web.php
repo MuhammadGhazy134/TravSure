@@ -9,6 +9,12 @@ use App\Http\Controllers\Buyer\PaymentController;
 use App\Http\Controllers\Buyer\SyaratKetentuanController;
 use App\Http\Controllers\Buyer\TravelSearchController;
 use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProsesPermintaanPembukaanCaraPembayaran;
+use App\Http\Controllers\ProsesPermintaanPembukaanCaraPemesanan;
+use App\Http\Controllers\ProsesPermintaanPembukaanCaraReschedule;
+use App\Http\Controllers\ProsesPermintaanPembukaanTampilanPusatBantuan;
+use App\Http\Controllers\ProsesPilihanSaluranKontak;
 use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\TestimoniController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +37,69 @@ Route::get('/', function () {
 
 Route::view('/buyer/splash', 'buyer.splash')
     ->name('buyer.splash');
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Pusat Bantuan, Cara Pemesanan/Reschedule/Pembayaran,
+|         Menghubungi Customer Service
+| Dikerjakan oleh: Raffly Faizal Altariq - 5026241158
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/buyer/faq', [
+    ProsesPermintaanPembukaanTampilanPusatBantuan::class,
+    'memprosesTampilanPusatBantuan',
+])->name('buyer.faq');
+
+Route::get('/buyer/faq/pemesanan', [
+    ProsesPermintaanPembukaanCaraPemesanan::class,
+    'memprosesTampilanPusatBantuanCaraPemesanan',
+])->name('buyer.faq.pemesanan');
+
+Route::get('/buyer/faq/reschedule', [
+    ProsesPermintaanPembukaanCaraReschedule::class,
+    'memprosesTampilanPusatBantuanCaraReschedule',
+])->name('buyer.faq.reschedule');
+
+Route::get('/buyer/faq/pembayaran', [
+    ProsesPermintaanPembukaanCaraPembayaran::class,
+    'memprosesTampilanPusatBantuanCaraPembayaran',
+])->name('buyer.faq.pembayaran');
+
+// Kontak CS dipindah ke halaman Pusat Bantuan, jadi /buyer/help lama di-redirect.
+Route::redirect('/buyer/help', '/buyer/faq');
+
+Route::get('/buyer/help/whatsapp', [
+    ProsesPilihanSaluranKontak::class,
+    'memprosesSaluranKontakWhatsapp',
+])->name('buyer.help.whatsapp');
+
+Route::get('/buyer/help/email', [
+    ProsesPilihanSaluranKontak::class,
+    'memprosesSaluranKontakEmail',
+])->name('buyer.help.email');
+
+Route::get('/buyer/help/telepon', [
+    ProsesPilihanSaluranKontak::class,
+    'memprosesSaluranKontakTelepon',
+])->name('buyer.help.telepon');
+
+/*
+|--------------------------------------------------------------------------
+| Buyer & Seller - Melihat Notifikasi
+| Dikerjakan oleh: Raffly Faizal Altariq - 5026241158
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/buyer/notifications', [
+    NotificationController::class,
+    'teruskanPermintaanAmbilDaftarNotifikasi',
+])->defaults('aktor', 'buyer')->name('buyer.notifications');
+
+Route::get('/seller/notifications', [
+    NotificationController::class,
+    'teruskanPermintaanAmbilDaftarNotifikasi',
+])->defaults('aktor', 'seller')->name('seller.notifications');
 
 /*
 |--------------------------------------------------------------------------
@@ -222,6 +291,16 @@ Route::redirect('/preview/buyer/reviews/write', '/testimoni/tulis');
 Route::redirect('/preview/buyer/terms/index', '/syarat-ketentuan');
 Route::redirect('/preview/seller/reviews/index', '/seller/testimoni');
 Route::redirect('/preview/seller/reviews/detail', '/seller/testimoni');
+
+// Link lama /preview/buyer/faq, /preview/buyer/help, dan /preview/.../notifications
+// diarahkan ke halaman yang sudah dinamis.
+// Dikerjakan oleh: Raffly Faizal Altariq - 5026241158
+Route::redirect('/preview/buyer/faq/index', '/buyer/faq');
+Route::redirect('/preview/buyer/help/index', '/buyer/faq');
+Route::redirect('/preview/buyer/faq/booking', '/buyer/faq/pemesanan');
+Route::redirect('/preview/buyer/faq/reschedule', '/buyer/faq/reschedule');
+Route::redirect('/preview/buyer/notifications/index', '/buyer/notifications');
+Route::redirect('/preview/seller/notifications/index', '/seller/notifications');
 
 /*
 |--------------------------------------------------------------------------

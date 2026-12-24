@@ -1,7 +1,49 @@
+{{-- Pakai template utama, isi role "buyer" biar sidebar yang muncul sidebar buyer --}}
 @extends('layouts.placeholder')
 @section('page-title', 'Notifikasi')
 @section('user-role', 'buyer')
 @section('active-nav', 'notifikasi')
+
 @section('content')
-<div class="section-heading "><h1>Notifikasi</h1></div><div class="tabs" data-tabs><button class="tab active" data-tab="semua">Semua</button><button class="tab" data-tab="transaksi">Transaksi</button><button class="tab" data-tab="perjalanan">Perjalanan</button></div><div data-panel="semua"><a class="notif-card" href="{{ url('/preview/buyer/notifications/trip-status') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-bell"></use></svg></span><div class="notif-body"><small>Perjalanan · Sekarang</small><b>Driver sedang menuju lokasi</b><p>Pesanan TRV-88291 sedang diproses. Driver Anda akan tiba dalam 5 menit.</p><div class="mini-map"><svg class="icon " aria-hidden="true"><use href="#i-map-pin"></use></svg> Surabaya, Jawa Timur</div></div><i class="unread-dot"></i></a><a class="notif-card" href="{{ url('/preview/buyer/notifications/booking-success') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"></use></svg></span><div class="notif-body"><small>Transaksi · 2 jam lalu</small><b>Pesanan Berhasil</b><p>Tiket perjalanan Jakarta ke Yogyakarta telah diterbitkan. Selamat menikmati perjalanan Anda!</p></div><i class="unread-dot"></i></a><a class="notif-card" href="{{ url('/preview/buyer/reschedule/success') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg></span><div class="notif-body"><small>Perjalanan · Kemarin</small><b>Permintaan Reschedule Disetujui</b><p>Tiket perjalanan Anda telah diperbarui.</p></div><i class="unread-dot"></i></a><a class="notif-card" href="{{ url('/preview/buyer/reschedule/rejected') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-alert-circle"></use></svg></span><div class="notif-body"><small>Perjalanan · Kemarin</small><b>Permintaan Reschedule Ditolak</b><p>Silakan periksa detail pengajuan Anda.</p></div><i class="unread-dot"></i></a></div><div data-panel="transaksi" hidden><a class="notif-card" href="{{ url('/preview/buyer/notifications/booking-success') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"></use></svg></span><div class="notif-body"><small>Transaksi · 2 jam lalu</small><b>Pesanan Berhasil</b><p>Tiket perjalanan Anda telah diterbitkan.</p></div><i class="unread-dot"></i></a></div><div data-panel="perjalanan" hidden><a class="notif-card" href="{{ url('/preview/buyer/notifications/trip-status') }}"><span class="notif-icon"><svg class="icon " aria-hidden="true"><use href="#i-bus"></use></svg></span><div class="notif-body"><small>Perjalanan · Sekarang</small><b>Driver sedang menuju lokasi</b><p>Driver akan tiba dalam 5 menit.</p></div><i class="unread-dot"></i></a></div>
+<div class="section-heading"><h1>Notifikasi</h1></div>
+
+{{-- Tab filter: tiap link klik request ulang ke NotificationController
+     dengan query ?filter=semua / transaksi / perjalanan --}}
+<div class="tabs" data-tabs>
+    <a class="tab {{ ($filter ?? 'semua') === 'semua' ? 'active' : '' }}"
+       href="{{ route('buyer.notifications', ['filter' => 'semua']) }}">Semua</a>
+    <a class="tab {{ ($filter ?? '') === 'transaksi' ? 'active' : '' }}"
+       href="{{ route('buyer.notifications', ['filter' => 'transaksi']) }}">Transaksi</a>
+    <a class="tab {{ ($filter ?? '') === 'perjalanan' ? 'active' : '' }}"
+       href="{{ route('buyer.notifications', ['filter' => 'perjalanan']) }}">Perjalanan</a>
+</div>
+
+{{-- $notifikasi dikirim dari controller, isinya data notifikasi
+     punya buyer yang lagi login saja --}}
+@forelse ($notifikasi as $item)
+    <div class="notif-card">
+        <span class="notif-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+        </span>
+        <div class="notif-body">
+            <span class="badge">{{ $item->kategori_label }}</span>
+            <b>{{ $item->judul }}</b>
+            <p>{{ $item->isi_pesan }}</p>
+            @if ($item->estimasi_kedatangan)
+                <small>Estimasi: {{ $item->estimasi_kedatangan }}</small>
+            @endif
+
+            {{-- Sesuai storyboard: kartu notifikasi transaksi punya
+                 tautan ke halaman pesanan terkait --}}
+            @if ($item->id_pemesanan)
+                <a class="btn outline small" href="{{ route('buyer.bookings.index') }}">
+                    Lihat Pesanan
+                </a>
+            @endif
+        </div>
+    </div>
+@empty
+    {{-- Tampil kalau buyer ini belum punya notifikasi sama sekali --}}
+    <p>Belum ada notifikasi.</p>
+@endforelse
 @endsection

@@ -5,6 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Model Notifikasi.
+ *
+ * Digunakan pada use case:
+ * - Melihat Notifikasi Buyer
+ * - Melihat Notifikasi Seller
+ *
+ * Dikerjakan oleh: Raffly Faizal Altariq - 5026241158
+ */
 class Notifikasi extends Model
 {
     protected $table = 'notifikasi';
@@ -21,6 +30,16 @@ class Notifikasi extends Model
         'isi_pesan',
         'estimasi_kedatangan',
     ];
+
+    public function akunBuyer(): BelongsTo
+    {
+        return $this->belongsTo(AkunBuyer::class, 'id_akun_buyer', 'id_akun_buyer');
+    }
+
+    public function akunSeller(): BelongsTo
+    {
+        return $this->belongsTo(AkunSeller::class, 'id_akun_seller', 'id_akun_seller');
+    }
 
     public function pemesanan(): BelongsTo
     {
