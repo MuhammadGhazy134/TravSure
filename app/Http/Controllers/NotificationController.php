@@ -44,7 +44,15 @@ class NotificationController extends Controller
             $query->where('id_akun_seller', $akunId);
         }
 
-        $notifikasi = $query->latest('id_notifikasi')->get();
+        $notifikasi = $query->latest('id_notifikasi')->get()->map(function ($item) {
+            // Sesuai storyboard "Notifikasi Buyer" (Gambar 42): tiap kartu
+            // punya label kategori dan, kalau terkait pemesanan, tautan ke
+            // halaman pesanan. Belum ada label waktu karena tabel notifikasi
+            // belum punya kolom waktu_notifikasi.
+            $item->kategori_label = $item->id_pemesanan ? 'Transaksi' : 'Perjalanan';
+
+            return $item;
+        });
 
         return view($aktor . '.notifications.index', compact('notifikasi', 'filter'));
     }

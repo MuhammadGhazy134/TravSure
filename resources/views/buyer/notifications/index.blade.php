@@ -7,7 +7,7 @@
 @section('content')
 <div class="section-heading"><h1>Notifikasi</h1></div>
 
-{{-- Tab filter: tiap link klik request ulang ke NotificationController@buyerIndex
+{{-- Tab filter: tiap link klik request ulang ke NotificationController
      dengan query ?filter=semua / transaksi / perjalanan --}}
 <div class="tabs" data-tabs>
     <a class="tab {{ ($filter ?? 'semua') === 'semua' ? 'active' : '' }}"
@@ -18,18 +18,27 @@
        href="{{ route('buyer.notifications', ['filter' => 'perjalanan']) }}">Perjalanan</a>
 </div>
 
-{{-- $notifikasi dikirim dari controller (compact('notifikasi', 'filter')),
-     isinya data notifikasi punya buyer yang lagi login saja --}}
+{{-- $notifikasi dikirim dari controller, isinya data notifikasi
+     punya buyer yang lagi login saja --}}
 @forelse ($notifikasi as $item)
     <div class="notif-card">
         <span class="notif-icon">
             <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
         </span>
         <div class="notif-body">
+            <span class="badge">{{ $item->kategori_label }}</span>
             <b>{{ $item->judul }}</b>
             <p>{{ $item->isi_pesan }}</p>
             @if ($item->estimasi_kedatangan)
                 <small>Estimasi: {{ $item->estimasi_kedatangan }}</small>
+            @endif
+
+            {{-- Sesuai storyboard: kartu notifikasi transaksi punya
+                 tautan ke halaman pesanan terkait --}}
+            @if ($item->id_pemesanan)
+                <a class="btn outline small" href="{{ route('buyer.bookings.index') }}">
+                    Lihat Pesanan
+                </a>
             @endif
         </div>
     </div>

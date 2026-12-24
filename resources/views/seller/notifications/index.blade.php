@@ -12,14 +12,13 @@
 
 {{-- Tidak ada tab filter, karena di Robustness Diagram "Melihat Notifikasi Seller"
      cuma 1 alur: buka halaman -> ambil semua notifikasi -> tampilkan --}}
-{{-- $notifikasi dikirim dari controller (compact('notifikasi')),
-     isinya data notifikasi punya seller yang lagi login saja --}}
 @forelse ($notifikasi as $item)
     <div class="notif-card">
         <span class="notif-icon">
             <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
         </span>
         <div class="notif-body">
+            <span class="badge">{{ $item->kategori_label }}</span>
             <b>{{ $item->judul }}</b>
             <p>{{ $item->isi_pesan }}</p>
         </div>
