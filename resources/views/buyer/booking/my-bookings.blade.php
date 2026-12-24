@@ -73,6 +73,15 @@
                     <a href="{{ route('buyer.booking.success', $pemesanan) }}" class="btn outline small">
                         Detail Pesanan
                     </a>
+
+                    @if (in_array($pemesanan->status_pemesanan, [
+                        \App\Models\PemesananTravel::STATUS_PENDING,
+                        \App\Models\PemesananTravel::STATUS_DIKONFIRMASI,
+                    ], true))
+                        <a href="{{ route('buyer.reschedule.create', $pemesanan) }}" class="btn outline small">
+                            Reschedule
+                        </a>
+                    @endif
                 </div>
             </section>
         @empty

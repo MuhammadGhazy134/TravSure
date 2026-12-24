@@ -6,6 +6,7 @@ use App\Http\Controllers\Buyer\BookingController;
 use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
 use App\Http\Controllers\Buyer\MyBookingController;
 use App\Http\Controllers\Buyer\PaymentController;
+use App\Http\Controllers\Buyer\RescheduleController;
 use App\Http\Controllers\Buyer\SyaratKetentuanController;
 use App\Http\Controllers\Buyer\TravelSearchController;
 use App\Http\Controllers\FeedbackController;
@@ -140,6 +141,52 @@ Route::middleware('auth:buyer')
 
         Route::get('/bookings', [MyBookingController::class, 'index'])
             ->name('bookings.index');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Buyer - Melakukan Reschedule
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:buyer')
+    ->prefix('buyer')
+    ->name('buyer.')
+    ->group(function (): void {
+        Route::get('/reschedule/{pemesanan}', [
+            RescheduleController::class,
+            'bukaFormulirReschedule',
+        ])->name('reschedule.create');
+
+        Route::post('/reschedule/{pemesanan}/ketersediaan', [
+            RescheduleController::class,
+            'kirimKriteriaJadwalBaru',
+        ])->name('reschedule.search');
+
+        Route::post('/reschedule/{pemesanan}/biaya', [
+            RescheduleController::class,
+            'tampilkanDetailBiayaReschedule',
+        ])->name('reschedule.price');
+
+        Route::post('/reschedule/{pemesanan}/konfirmasi', [
+            RescheduleController::class,
+            'tampilkanKonfirmasiReschedule',
+        ])->name('reschedule.confirm');
+
+        Route::post('/reschedule/{pemesanan}', [
+            RescheduleController::class,
+            'simpanPengajuanReschedule',
+        ])->name('reschedule.store');
+
+        Route::get('/reschedule/hasil/{reschedule}/berhasil', [
+            RescheduleController::class,
+            'tampilkanRescheduleBerhasil',
+        ])->name('reschedule.success');
+
+        Route::get('/reschedule/hasil/{reschedule}/ditolak', [
+            RescheduleController::class,
+            'tampilkanRescheduleDitolak',
+        ])->name('reschedule.rejected');
     });
 
 /*
@@ -291,6 +338,16 @@ Route::redirect('/preview/buyer/reviews/write', '/testimoni/tulis');
 Route::redirect('/preview/buyer/terms/index', '/syarat-ketentuan');
 Route::redirect('/preview/seller/reviews/index', '/seller/testimoni');
 Route::redirect('/preview/seller/reviews/detail', '/seller/testimoni');
+
+// Link preview lama alur reschedule diarahkan ke halaman Pesanan Saya.
+Route::redirect('/preview/buyer/reschedule/index', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/choose-date', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/select-schedule', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/price-detail', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/confirmation', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/pending', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/success', '/buyer/bookings');
+Route::redirect('/preview/buyer/reschedule/rejected', '/buyer/bookings');
 
 // Link lama /preview/buyer/faq, /preview/buyer/help, dan /preview/.../notifications
 // diarahkan ke halaman yang sudah dinamis.
