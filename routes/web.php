@@ -4,12 +4,12 @@ use App\Http\Controllers\Auth\BuyerRegistrationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Buyer\BookingController;
 use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
-use App\Http\Controllers\Buyer\DriverTrackingController;
 use App\Http\Controllers\Buyer\MyBookingController;
 use App\Http\Controllers\Buyer\PaymentController;
 use App\Http\Controllers\Buyer\RescheduleController;
 use App\Http\Controllers\Buyer\SyaratKetentuanController;
 use App\Http\Controllers\Buyer\TravelSearchController;
+use App\Http\Controllers\Buyer\TripTrackingController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProsesPermintaanPembukaanCaraPembayaran;
@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::get('/', function () {
     return redirect()->route('buyer.dashboard');
 });
@@ -111,7 +111,7 @@ Route::get('/seller/notifications', [
 |--------------------------------------------------------------------------
 */
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::get('/buyer/travel', [TravelSearchController::class, 'cariJadwal'])
     ->name('buyer.travel.index');
 
@@ -153,7 +153,7 @@ Route::middleware('auth:buyer')
 |--------------------------------------------------------------------------
 */
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::middleware('auth:buyer')
     ->prefix('buyer')
     ->name('buyer.')
@@ -194,17 +194,17 @@ Route::middleware('auth:buyer')
         ])->name('reschedule.rejected');
 
         Route::get('/tracking', [
-            DriverTrackingController::class,
+            TripTrackingController::class,
             'tampilkanDaftarPerjalanan',
         ])->name('tracking.index');
 
         Route::get('/tracking/{pemesanan}', [
-            DriverTrackingController::class,
-            'tampilkanHalamanPantauDriver',
+            TripTrackingController::class,
+            'teruskanPermintaanTrackingPerjalanan',
         ])->whereNumber('pemesanan')->name('tracking.show');
 
         Route::post('/tracking/{pemesanan}/hubungi', [
-            DriverTrackingController::class,
+            TripTrackingController::class,
             'prosesMenghubungiDriver',
         ])->whereNumber('pemesanan')->name('tracking.hubungi');
     });
@@ -298,7 +298,7 @@ Route::get('/seller/dashboard', [
 |--------------------------------------------------------------------------
 */
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::middleware('auth:seller')
     ->prefix('seller')
     ->name('seller.')
@@ -390,7 +390,7 @@ Route::redirect('/preview/seller/reviews/index', '/seller/testimoni');
 Route::redirect('/preview/seller/reviews/detail', '/seller/testimoni');
 
 // Link preview lama alur reschedule diarahkan ke halaman Pesanan Saya.
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::redirect('/preview/buyer/reschedule/index', '/buyer/bookings');
 Route::redirect('/preview/buyer/reschedule/choose-date', '/buyer/bookings');
 Route::redirect('/preview/buyer/reschedule/select-schedule', '/buyer/bookings');
@@ -411,7 +411,7 @@ Route::redirect('/preview/buyer/notifications/index', '/buyer/notifications');
 Route::redirect('/preview/seller/notifications/index', '/seller/notifications');
 
 // Link preview lama tracking diarahkan ke halaman tracking dinamis.
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 Route::redirect('/preview/buyer/tracking/index', '/buyer/tracking');
 
 /*
