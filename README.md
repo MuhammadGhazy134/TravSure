@@ -1,58 +1,86 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TravSure
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+TravSure adalah aplikasi web layanan travel antarkota. **Buyer** dapat mencari jadwal, memesan kursi, membayar, mengubah jadwal, dan memantau perjalanan. **Seller** dapat memantau pesanan, testimoni pelanggan, dan notifikasi operasional.
 
-## About Laravel
+Proyek mata kuliah oleh **Kelompok 10**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Anggota Kelompok
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| NRP | Nama | Bagian yang dikerjakan |
+|---|---|---|
+| 5026241084 | Muhammad Rizqy Aulia | - |
+| 5026241118 | Muhammad Rifqi Ahnaf Novanto | Registrasi, login, dashboard buyer dan seller |
+| 5026241134 | Muhammad Ghazy | Pemesanan travel, reschedule, lacak perjalanan, hubungi driver, kelola pesanan |
+| 5026241150 | Muhammad Rafi Aryandono | Testimoni dan tanggapan seller, syarat dan ketentuan |
+| 5026241158 | Raffly Faizal Altariq | Notifikasi, pusat bantuan, customer service |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+### Buyer
+- Registrasi, login, logout, dan dashboard
+- Pencarian jadwal, detail perjalanan, dan pemilihan kursi
+- Pemesanan, pembayaran (simulasi), dan e-ticket
+- Daftar pesanan dan pengajuan reschedule
+- Pelacakan perjalanan dan menghubungi driver
+- Notifikasi, pusat bantuan, dan customer service
+- Testimoni serta syarat dan ketentuan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Seller
+- Login, logout, dan dashboard
+- Daftar dan detail pesanan
+- Testimoni pelanggan dan tanggapan
+- Notifikasi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Belum tersedia
+Halaman berikut masih berupa tampilan statis: profil buyer, reset password seller, pengelolaan jadwal dan driver, serta penugasan driver.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Teknologi
 
-## Agentic Development
+- PHP 8.4 dan Laravel 13
+- Blade dan Vite
+- SQLite (bawaan untuk lokal)
+- Pest untuk pengujian
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan di Lokal
+
+Prasyarat: PHP 8.4 atau lebih baru, Composer, dan Node.js.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/MuhammadGhazy134/TravSure.git
+cd TravSure
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=BookingDemoSeeder
+php artisan db:seed --class=RescheduleDemoSeeder
+php artisan db:seed --class=TrackingDemoSeeder
+php artisan db:seed --class=PusatBantuanSeeder
+php artisan storage:link
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka http://127.0.0.1:8000. Gunakan `APP_ENV=local` di `.env`, karena halaman statis (`/preview/...`) hanya aktif pada mode local.
 
-## Contributing
+Untuk mengulang data dari awal, jalankan `php artisan migrate:fresh`, lalu ulangi perintah seeder.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun Demo
 
-## Code of Conduct
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Buyer | `demo.buyer@travsure.test` | `password` |
+| Seller | `demo.seller@travsure.test` | `password` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Pengujian
 
-## Security Vulnerabilities
+```bash
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Alur Kolaborasi
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Buat branch fitur dari `develop`.
+2. Commit perubahan, lalu push branch tersebut.
+3. Ajukan Pull Request ke `develop` dan jalankan test sebelum merge.
