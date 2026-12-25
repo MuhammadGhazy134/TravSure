@@ -51,11 +51,7 @@ composer install
 npm install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
-php artisan db:seed --class=BookingDemoSeeder
-php artisan db:seed --class=RescheduleDemoSeeder
-php artisan db:seed --class=TrackingDemoSeeder
-php artisan db:seed --class=PusatBantuanSeeder
+php artisan migrate --seed
 php artisan storage:link
 npm run build
 php artisan serve
@@ -63,7 +59,7 @@ php artisan serve
 
 Buka http://127.0.0.1:8000. Gunakan `APP_ENV=local` di `.env`, karena halaman statis (`/preview/...`) hanya aktif pada mode local.
 
-Untuk mengulang data dari awal, jalankan `php artisan migrate:fresh`, lalu ulangi perintah seeder.
+Semua data demo dipanggil lewat `DatabaseSeeder` dan aman dijalankan ulang dengan `php artisan db:seed`. Untuk mengulang dari awal, jalankan `php artisan migrate:fresh --seed`.
 
 ## Akun Demo
 
