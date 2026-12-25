@@ -34,6 +34,17 @@
             <span><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg></span>
             <span><svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg></span>
         </div>
+        @if ($lokasiDriver)
+            <span
+                class="map-city"
+                style="left:22px;right:auto;top:auto;bottom:20px;display:inline-flex;align-items:center;gap:4px"
+            >
+                <svg class="icon" aria-hidden="true" style="width:12px;height:12px">
+                    <use href="#i-map-pin"></use>
+                </svg>
+                {{ $lokasiDriver }}
+            </span>
+        @endif
     </div>
 
     <section class="card">
@@ -68,8 +79,13 @@
                             &middot;
                         @endif
                         Driver Utama
+                        &middot; {{ $driver->labelKetersediaan() }}
                     </p>
                     <small>
+                        @if ($armada?->jenis_kendaraan)
+                            {{ $armada->jenis_kendaraan }}
+                            &middot;
+                        @endif
                         {{ $armada?->nama_kendaraan ?? 'Armada Travel' }}
                         @if ($armada?->plat_nomor)
                             &middot; {{ $armada->plat_nomor }}
@@ -77,6 +93,14 @@
                     </small>
                     @if ($driver->nomor_telepon)
                         <small style="display:block">{{ $driver->nomor_telepon }}</small>
+                    @endif
+                    @if ($lokasiDriver)
+                        <small style="display:block">
+                            Lokasi driver: {{ $lokasiDriver }}
+                            @if ($trackingTerakhir?->waktu_update)
+                                &middot; {{ $trackingTerakhir->waktu_update->locale('id')->translatedFormat('d M Y H:i') }}
+                            @endif
+                        </small>
                     @endif
                 </div>
                 <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>

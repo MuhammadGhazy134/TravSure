@@ -5,19 +5,21 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 /**
- * Data contoh untuk demo use case "Menghubungi Driver" (Buyer).
+ * Data contoh untuk demo use case "Melacak Perjalanan" dan
+ * "Menghubungi Driver" (Buyer).
  *
  * Jalankan dengan:
  * php artisan db:seed --class=TrackingDemoSeeder
  */
 class TrackingDemoSeeder extends Seeder
 {
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Menyiapkan pesanan demo yang sudah dikonfirmasi, memiliki perjalanan,
-     * driver yang ditugaskan, serta data kendaraan untuk Halaman Pantau Driver.
+     * driver yang ditugaskan, data kendaraan, serta notifikasi perjalanan
+     * aktif untuk Halaman Pantau Driver.
      */
     public function run(): void
     {
@@ -71,9 +73,11 @@ class TrackingDemoSeeder extends Seeder
         if ($perjalananId !== null) {
             $this->pastikanLokasiTracking($perjalananId, $driverId);
         }
+
+        $this->pastikanNotifikasiPerjalananAktif($buyerId, $pemesananId);
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat atau mengambil driver demo.
      */
@@ -82,11 +86,16 @@ class TrackingDemoSeeder extends Seeder
         $driver = DB::table('driver')->where('kode_driver', 'DRV-001')->first();
 
         if ($driver) {
-            if (trim((string) $driver->nomor_telepon) === '') {
-                DB::table('driver')
-                    ->where('id_driver', $driver->id_driver)
-                    ->update(['nomor_telepon' => '081298765432']);
-            }
+            DB::table('driver')
+                ->where('id_driver', $driver->id_driver)
+                ->update([
+                    'nama_driver' => 'Budi Santoso',
+                    'nomor_telepon' => '081298765432',
+                    'rating' => 4.90,
+                    'status_ketersediaan' => 'bertugas',
+                    'lokasi_terkini' => 'Surabaya, Jawa Timur',
+                    'masa_kerja' => '3 tahun',
+                ]);
 
             return (int) $driver->id_driver;
         }
@@ -97,13 +106,13 @@ class TrackingDemoSeeder extends Seeder
             'nama_driver' => 'Budi Santoso',
             'nomor_telepon' => '081298765432',
             'rating' => 4.90,
-            'status_ketersediaan' => 'tersedia',
-            'lokasi_terkini' => 'Surabaya',
+            'status_ketersediaan' => 'bertugas',
+            'lokasi_terkini' => 'Surabaya, Jawa Timur',
             'masa_kerja' => '3 tahun',
         ]);
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Membuat pesanan demo TRV-88291 jika belum ada dan mengembalikan ID-nya.
      */
@@ -160,7 +169,7 @@ class TrackingDemoSeeder extends Seeder
         });
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memastikan pesanan memiliki data perjalanan untuk status tracking.
      */
@@ -190,7 +199,7 @@ class TrackingDemoSeeder extends Seeder
         return $perjalananId;
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Memastikan driver sudah ditugaskan pada pesanan demo.
      */
@@ -218,7 +227,7 @@ class TrackingDemoSeeder extends Seeder
         ]);
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Mencatat lokasi tracking terakhir untuk demo peta perjalanan.
      */
@@ -238,5 +247,47 @@ class TrackingDemoSeeder extends Seeder
             'lokasi' => 'Surabaya, Jawa Timur',
             'waktu_update' => now()->toDateTimeString(),
         ]);
+    }
+
+    // Dikerjakan oleh Muhammad Ghazy (134)
+    /**
+     * Membuat notifikasi perjalanan aktif yang menjadi pintu masuk
+     * Halaman Pantau Driver.
+     */
+    private function pastikanNotifikasiPerjalananAktif(int $buyerId, int $pemesananId): void
+    {
+        $pemesanan = DB::table('pemesanan_travel')
+            ->where('id_pemesanan', $pemesananId)
+            ->first();
+
+        if (! $pemesanan) {
+            return;
+        }
+
+        $data = [
+            'id_akun_buyer' => $buyerId,
+            'id_pemesanan' => $pemesananId,
+            'judul' => 'Driver sedang menuju lokasi',
+            'isi_pesan' => sprintf(
+                'Pesanan %s sedang diproses. Driver Anda akan tiba dalam 5 menit.',
+                $pemesanan->kode_booking,
+            ),
+            'estimasi_kedatangan' => '5 menit',
+        ];
+
+        $notifikasi = DB::table('notifikasi')
+            ->where('id_pemesanan', $pemesananId)
+            ->where('judul', $data['judul'])
+            ->first();
+
+        if ($notifikasi) {
+            DB::table('notifikasi')
+                ->where('id_notifikasi', $notifikasi->id_notifikasi)
+                ->update($data);
+
+            return;
+        }
+
+        DB::table('notifikasi')->insert($data);
     }
 }
