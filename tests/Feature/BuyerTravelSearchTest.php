@@ -1,10 +1,11 @@
 <?php
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 beforeEach(function (): void {
     Schema::dropIfExists('kursi');
     Schema::dropIfExists('jadwal_travel');
@@ -43,7 +44,12 @@ beforeEach(function (): void {
     });
 });
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
+
+// Dikerjakan oleh Muhammad Ghazy (134)
 function createTravelScheduleFixture(
     string $origin,
     string $destination,
@@ -90,7 +96,7 @@ function createTravelScheduleFixture(
     }
 }
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer can view upcoming schedules that still have available seats', function (): void {
     createTravelScheduleFixture(
         'Surabaya',
@@ -126,7 +132,7 @@ test('buyer can view upcoming schedules that still have available seats', functi
         ->assertDontSee('Sidoarjo');
 });
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer can filter schedules by origin destination and departure date', function (): void {
     $departureDate = today()->addDays(4)->toDateString();
 
@@ -143,14 +149,14 @@ test('buyer can filter schedules by origin destination and departure date', func
         ->assertDontSeeText('Surabaya → Malang');
 });
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer search validates the departure date format', function (): void {
     $this->get(route('buyer.travel.index', ['tanggal' => 'not-a-date']))
         ->assertRedirect()
         ->assertSessionHasErrors('tanggal');
 });
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): void {
     $departureDate = today()->addDays(4)->toDateString();
 
@@ -167,7 +173,7 @@ test('buyer dapat mencari jadwal berdasarkan jumlah penumpang', function (): voi
         ->assertDontSeeText('Jakarta → Bandung');
 });
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 test('buyer search memvalidasi tanggal pulang dan jumlah penumpang', function (): void {
     $this->get(route('buyer.travel.index', [
         'tanggal' => today()->addDays(5)->toDateString(),
@@ -176,4 +182,48 @@ test('buyer search memvalidasi tanggal pulang dan jumlah penumpang', function ()
     ]))
         ->assertRedirect()
         ->assertSessionHasErrors(['tanggal_pulang', 'jumlah_penumpang']);
+});
+
+// Dikerjakan oleh Muhammad Ghazy (134)
+test('aplikasi memakai zona waktu Asia/Jakarta', function (): void {
+    expect(config('app.timezone'))->toBe('Asia/Jakarta')
+        ->and(now()->getTimezone()->getName())->toBe('Asia/Jakarta');
+});
+
+// Dikerjakan oleh Muhammad Ghazy (134)
+test('jadwal hari ini yang jam berangkatnya sudah lewat tidak tampil di pencarian', function (): void {
+    Carbon::setTestNow(Carbon::parse('2026-12-25 10:00:00', 'Asia/Jakarta'));
+
+    createTravelScheduleFixture(
+        'KotaAsalLampau',
+        'KotaTujuanLampau',
+        today()->toDateString(),
+        '09:00:00',
+    );
+    createTravelScheduleFixture(
+        'KotaAsalNanti',
+        'KotaTujuanNanti',
+        today()->toDateString(),
+        '11:00:00',
+    );
+    createTravelScheduleFixture(
+        'KotaAsalBesok',
+        'KotaTujuanBesok',
+        today()->addDay()->toDateString(),
+        '08:00:00',
+    );
+
+    $this->get(route('buyer.travel.index'))
+        ->assertOk()
+        ->assertSeeText('KotaTujuanNanti')
+        ->assertSeeText('KotaTujuanBesok')
+        ->assertDontSeeText('KotaTujuanLampau');
+
+    $this->get(route('buyer.travel.index', [
+        'tanggal' => today()->toDateString(),
+    ]))
+        ->assertOk()
+        ->assertSeeText('KotaTujuanNanti')
+        ->assertDontSeeText('KotaTujuanLampau')
+        ->assertDontSeeText('KotaTujuanBesok');
 });

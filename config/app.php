@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Dikerjakan oleh Muhammad Ghazy (134)
+    'timezone' => 'Asia/Jakarta',
 
     /*
     |--------------------------------------------------------------------------
