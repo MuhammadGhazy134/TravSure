@@ -8,7 +8,6 @@ Proyek mata kuliah oleh **Kelompok 10**.
 
 | NRP | Nama | Bagian yang dikerjakan |
 |---|---|---|
-| 5026241084 | Muhammad Rizqy Aulia | - |
 | 5026241118 | Muhammad Rifqi Ahnaf Novanto | Registrasi, login, dashboard buyer dan seller |
 | 5026241134 | Muhammad Ghazy | Pemesanan travel, reschedule, lacak perjalanan, hubungi driver, kelola pesanan |
 | 5026241150 | Muhammad Rafi Aryandono | Testimoni dan tanggapan seller, syarat dan ketentuan |
