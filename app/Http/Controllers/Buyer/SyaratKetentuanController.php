@@ -12,7 +12,7 @@ use Illuminate\View\View;
  * Profil Buyer -> klik Syarat dan Ketentuan
  * -> Menampilkan halaman syarat dan ketentuan (+ Data syarat dan ketentuan).
  *
- * @author Muhammad Rafi Aryandono
+ * 5026241150_Muhammad Rafi Aryandono_Melihat Syarat dan Ketentuan
  */
 class SyaratKetentuanController extends Controller
 {

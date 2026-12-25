@@ -320,7 +320,9 @@ Route::redirect('/preview/seller/orders/detail', '/seller/orders');
 
 /*
 |--------------------------------------------------------------------------
-| Buyer - Melihat Testimoni & Memberikan Testimoni (Rafi)
+| Buyer - Melihat Testimoni & Memberikan Testimoni
+| 5026241150_Muhammad Rafi Aryandono_Melihat Testimoni
+| 5026241150_Muhammad Rafi Aryandono_Memberikan Testimoni
 |--------------------------------------------------------------------------
 */
 
@@ -343,7 +345,8 @@ Route::middleware('auth:buyer')->group(function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| Buyer - Melihat Syarat dan Ketentuan (Rafi)
+| Buyer - Melihat Syarat dan Ketentuan
+| 5026241150_Muhammad Rafi Aryandono_Melihat Syarat dan Ketentuan
 |--------------------------------------------------------------------------
 */
 
@@ -354,7 +357,8 @@ Route::get('/syarat-ketentuan', [
 
 /*
 |--------------------------------------------------------------------------
-| Seller - Mengelola Testimoni (Rafi)
+| Seller - Mengelola Testimoni
+| 5026241150_Muhammad Rafi Aryandono_Mengelola Testimoni
 |--------------------------------------------------------------------------
 */
 
