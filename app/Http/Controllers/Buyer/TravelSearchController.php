@@ -9,10 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-## Dikerjakan oleh Muhammad Ghazy (134)
+// Dikerjakan oleh Muhammad Ghazy (134)
 class TravelSearchController extends Controller
 {
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 4: cariJadwal().
      * Menampilkan jadwal yang akan berangkat dan masih punya kursi tersedia.
@@ -35,6 +35,11 @@ class TravelSearchController extends Controller
             'jumlah_penumpang' => (int) ($validated['jumlah_penumpang'] ?? 1),
         ];
 
+        $jadwalAkanBerangkat = JadwalTravel::query()
+            ->akanBerangkat()
+            ->select('id_jadwal')
+            ->toBase();
+
         $schedules = DB::table('jadwal_travel as jadwal')
             ->join('armada as armada', 'armada.id_armada', '=', 'jadwal.id_armada')
             ->join('akun_seller as seller', 'seller.id_akun_seller', '=', 'jadwal.id_akun_seller')
@@ -55,7 +60,7 @@ class TravelSearchController extends Controller
                 'seller.nama_seller',
                 DB::raw('COUNT(kursi.id_kursi) AS kursi_tersedia'),
             ])
-            ->where('jadwal.tanggal_berangkat', '>=', today()->toDateString())
+            ->whereIn('jadwal.id_jadwal', $jadwalAkanBerangkat)
             ->when($filters['asal'] !== '', function ($query) use ($filters): void {
                 $query->where('jadwal.kota_asal', 'like', '%'.$filters['asal'].'%');
             })
@@ -89,16 +94,17 @@ class TravelSearchController extends Controller
         ]);
     }
 
-    ## Dikerjakan oleh Muhammad Ghazy (134)
+    // Dikerjakan oleh Muhammad Ghazy (134)
     /**
      * Sequence step 11: detailJadwal().
      * Menampilkan detail perjalanan, harga tiket, dan fasilitas.
      */
     public function detailJadwal(JadwalTravel $jadwal): View
     {
-        abort_if($jadwal->tanggal_berangkat->lt(today()), 404);
-
-        $jadwal->load('armada');
+        $jadwal = JadwalTravel::query()
+            ->akanBerangkat()
+            ->with('armada')
+            ->findOrFail($jadwal->getKey());
 
         return view('buyer.booking.detail', [
             'jadwal' => $jadwal,
