@@ -1,4 +1,4 @@
-{{-- Dikerjakan oleh: Muhammad Rafi Aryandono --}}
+{{-- 5026241150_Muhammad Rafi Aryandono_Melihat Syarat dan Ketentuan --}}
 @extends('layouts.placeholder')
 @section('page-title', 'Syarat & Ketentuan')
 @section('user-role', 'buyer')

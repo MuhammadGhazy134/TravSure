@@ -21,7 +21,9 @@ use Illuminate\View\View;
  * + getAllTestimoni()
  * + getDetailTestimoni(id : int)
  *
- * @author Muhammad Rafi Aryandono
+ * 5026241150_Muhammad Rafi Aryandono_Melihat Testimoni
+ * 5026241150_Muhammad Rafi Aryandono_Memberikan Testimoni
+ * 5026241150_Muhammad Rafi Aryandono_Mengelola Testimoni
  */
 class TestimoniController extends Controller
 {

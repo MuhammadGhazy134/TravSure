@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Model "DataFeedbackSeller" sesuai Class Diagram TravSure v1.0.
  *
- * @author Muhammad Rafi Aryandono
+ * 5026241150_Muhammad Rafi Aryandono_Mengelola Testimoni
  */
 class DataFeedbackSeller extends Model
 {
